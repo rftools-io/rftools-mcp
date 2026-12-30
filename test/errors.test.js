@@ -22,7 +22,7 @@ async function submitAndCatch(response) {
 
 test('401 is an authentication failure, not a quota one', async () => {
   const text = await submitAndCatch(() => errorResponse(401, 'Invalid API key or monthly quota exceeded'));
-  assert.match(text, /API key was refused/);
+  assert.match(text, /did not accept the API key/);
   assert.match(text, /Invalid API key or monthly quota exceeded/);
   assert.doesNotMatch(text, /Too many requests/);
 });
@@ -65,7 +65,7 @@ test('an unreachable service is transient, not a fault', async () => {
   const fetchImpl = () => {
     throw new TypeError('fetch failed');
   };
-  const api = new RftoolsApi({ baseUrl: API_BASE_URL, apiKey: 'k', fetchImpl });
+  const api = new RftoolsApi({ baseUrl: API_BASE_URL, apiKey: 'rfc_k', fetchImpl });
   await assert.rejects(
     () => api.submitJob('pdn_impedance', {}),
     (err) => {

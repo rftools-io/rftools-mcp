@@ -4,6 +4,8 @@
 // status and the service's own `errorKind` decide, and the service's detail
 // travels to the caller unchanged.
 
+import packageJson from '../package.json' with { type: 'json' };
+
 /** Every failure kind the tool layer distinguishes. */
 export type ApiErrorKind =
   | 'auth'
@@ -96,9 +98,11 @@ export function describeApiError(err: ApiError): string {
   const detail = renderDetail(err.detail);
   switch (err.kind) {
     case 'auth':
+      // status 0: refused here, before anything was sent; already a full sentence.
+      if (err.status === 0) return detail;
       return (
-        'The API key was refused, or its monthly allowance is spent. ' +
-        'Check the key and its usage at https://rftools.io/dashboard.' +
+        'The service did not accept the API key. This server reads RFTOOLS_API_KEY once, when it starts: ' +
+        'after changing the key, restart the server (or the app that runs it).' +
         (detail ? `\nService said: ${detail}` : '')
       );
     case 'quota':
@@ -264,6 +268,24 @@ export interface UploadTicket {
 export const UPLOAD_NEEDS_KEY =
   'Uploading a file needs an API key; set RFTOOLS_API_KEY.';
 
+/** The keys the documentation shows where a real one goes. */
+export const API_KEY_PLACEHOLDERS = ['rfc_your_key_here', 'rfc_live_xxx'];
+
+/** What a tool answers when the configured key cannot be one the service issued. */
+export const UNUSABLE_KEY =
+  'RFTOOLS_API_KEY does not hold an rftools.io API key: it is a placeholder, or not in the form of a key ' +
+  '(rfc_ followed by letters, digits, - and _). Nothing was sent. ' +
+  'Create a key at https://rftools.io/dashboard/?newKey=1 (no paid plan needed), set it, and restart this ' +
+  'server (or the app that runs it). Or remove the variable: jobs that take no file then run on the free lane.';
+
+/** Every key the service issues has this form (backend `generate_api_key`); its length is not checked. */
+function couldBeKey(key: string): boolean {
+  return /^rfc_[A-Za-z0-9_-]+$/.test(key) && !API_KEY_PLACEHOLDERS.includes(key);
+}
+
+/** How the server names itself to the API, and to nobody else. */
+const USER_AGENT = `${packageJson.name}/${packageJson.version}`;
+
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
 export interface ApiOptions {
@@ -282,7 +304,7 @@ export class RftoolsApi {
 
   constructor(opts: ApiOptions = {}) {
     this.baseUrl = opts.baseUrl ?? process.env.RFTOOLS_API_BASE ?? DEFAULT_BASE;
-    this.apiKey = opts.apiKey ?? process.env.RFTOOLS_API_KEY ?? '';
+    this.apiKey = (opts.apiKey ?? process.env.RFTOOLS_API_KEY ?? '').trim();
     this.doFetch = opts.fetchImpl ?? ((input, init) => fetch(input, init));
   }
 
@@ -291,11 +313,21 @@ export class RftoolsApi {
     return Boolean(this.apiKey);
   }
 
+  /**
+   * Refuse a configured key that cannot work. The job is not run without the
+   * key instead: whoever set one expects their own plan.
+   */
+  requireUsableKey(): void {
+    if (this.hasKey && !couldBeKey(this.apiKey)) throw new ApiError(0, 'auth', UNUSABLE_KEY);
+  }
+
   private headers(extra: Record<string, string> = {}): Record<string, string> {
-    return this.apiKey ? { ...extra, Authorization: `Bearer ${this.apiKey}` } : { ...extra };
+    const headers = { ...extra, 'User-Agent': USER_AGENT };
+    return this.apiKey ? { ...headers, Authorization: `Bearer ${this.apiKey}` } : headers;
   }
 
   private async request(path: string, init: RequestInit): Promise<unknown> {
+    this.requireUsableKey();
     let res: Response;
     try {
       res = await this.doFetch(`${this.baseUrl}${path}`, init);

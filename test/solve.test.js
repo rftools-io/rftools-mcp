@@ -143,7 +143,7 @@ test('a 401 is an authentication failure', async () => {
   const fetchImpl = solveRoute(() => errorResponse(401, 'Invalid API key'));
   const out = await handleSolve(api(fetchImpl, 'rfc_bad'), ARGS);
   assert.equal(out.isError, true);
-  assert.match(textOf(out), /API key was refused/);
+  assert.match(textOf(out), /did not accept the API key/);
 });
 
 test('a 402 is a quota failure, described the way every other metered call describes it', async () => {

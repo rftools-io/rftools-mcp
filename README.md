@@ -44,7 +44,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
 }
 ```
 
-Omit the `env` block to run without a key: calculators, and simulations that take no file. Restart Claude Desktop after saving.
+Replace `rfc_your_key_here` with your key, or omit the `env` block to run without one: calculators, and simulations that take no file. Restart Claude Desktop after saving, and again whenever you change the key: the server reads it once, when it starts.
 
 ### Claude Code
 
@@ -57,6 +57,8 @@ To add your API key:
 ```bash
 claude mcp add rftools-mcp -e RFTOOLS_API_KEY=rfc_your_key_here -- npx -y rftools-mcp
 ```
+
+Replace `rfc_your_key_here` with your key, then start a new Claude Code session. To change the key later, run `claude mcp remove rftools-mcp` and add it again.
 
 ### Cursor
 
@@ -76,6 +78,8 @@ Add to `.cursor/mcp.json` in your project:
 }
 ```
 
+Replace `rfc_your_key_here` with your key, or omit the `env` block to run without one. Restart Cursor after saving and whenever you change the key.
+
 ### Windsurf
 
 Add to `~/.codeium/windsurf/mcp_config.json`:
@@ -94,11 +98,19 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 }
 ```
 
+Replace `rfc_your_key_here` with your key, or omit the `env` block to run without one. Restart Windsurf after saving and whenever you change the key.
+
 ## Tools
 
 27 tools: six for calculators, one `simulate_*` tool for each of the 16 job
 types, and five for the job lifecycle; plus the site's reference tables as
 resources.
+
+### What changed in 2.21.0
+
+- **A key that cannot work is refused on your machine, with the way to fix it.** That is a placeholder from this README, or a value that is not in the form of a key, such as an unexpanded `${RFTOOLS_API_KEY}`. The message says where to create a key, that no paid plan is needed for one, and that the server has to be restarted. Calculators that run locally keep working.
+- **A key the service refuses is explained too:** the server reads `RFTOOLS_API_KEY` once, when it starts, so a new key takes effect after a restart. The message no longer suggests that your monthly calls are used up; that has its own message.
+- **The server names itself** to rftools.io, as `User-Agent: rftools-mcp/2.21.0`. It sends nothing about you, your machine or the app that runs it.
 
 ### What changed in 2.20.1
 

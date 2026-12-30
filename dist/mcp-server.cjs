@@ -56909,7 +56909,7 @@ function getCalculatorsByCategory(category) {
 // ../rftools-mcp/package.json
 var package_default = {
   name: "rftools-mcp",
-  version: "2.20.1",
+  version: "2.21.0",
   mcpName: "io.github.rftools-io/rftools",
   type: "module",
   description: "MCP server for rftools.io — 259 RF & electronics calculators for AI agents via the MCP",
@@ -57021,7 +57021,8 @@ function describeApiError(err) {
   const detail = renderDetail(err.detail);
   switch (err.kind) {
     case "auth":
-      return "The API key was refused, or its monthly allowance is spent. Check the key and its usage at https://rftools.io/dashboard." + (detail ? `
+      if (err.status === 0) return detail;
+      return "The service did not accept the API key. This server reads RFTOOLS_API_KEY once, when it starts: after changing the key, restart the server (or the app that runs it)." + (detail ? `
 Service said: ${detail}` : "");
     case "quota":
       return (
@@ -57073,21 +57074,36 @@ ${errorMessage}` : sentence;
   return errorMessage ?? "The job failed without a message.";
 }
 var UPLOAD_NEEDS_KEY = "Uploading a file needs an API key; set RFTOOLS_API_KEY.";
+var API_KEY_PLACEHOLDERS = ["rfc_your_key_here", "rfc_live_xxx"];
+var UNUSABLE_KEY = "RFTOOLS_API_KEY does not hold an rftools.io API key: it is a placeholder, or not in the form of a key (rfc_ followed by letters, digits, - and _). Nothing was sent. Create a key at https://rftools.io/dashboard/?newKey=1 (no paid plan needed), set it, and restart this server (or the app that runs it). Or remove the variable: jobs that take no file then run on the free lane.";
+function couldBeKey(key) {
+  return /^rfc_[A-Za-z0-9_-]+$/.test(key) && !API_KEY_PLACEHOLDERS.includes(key);
+}
+var USER_AGENT = `${package_default.name}/${package_default.version}`;
 var DEFAULT_BASE = "https://rftools.io/api/py";
 var RftoolsApi = class {
   constructor(opts = {}) {
     this.baseUrl = opts.baseUrl ?? process.env.RFTOOLS_API_BASE ?? DEFAULT_BASE;
-    this.apiKey = opts.apiKey ?? process.env.RFTOOLS_API_KEY ?? "";
+    this.apiKey = (opts.apiKey ?? process.env.RFTOOLS_API_KEY ?? "").trim();
     this.doFetch = opts.fetchImpl ?? ((input, init) => fetch(input, init));
   }
   /** True when a key is configured; false means the free lane. */
   get hasKey() {
     return Boolean(this.apiKey);
   }
+  /**
+   * Refuse a configured key that cannot work. The job is not run without the
+   * key instead: whoever set one expects their own plan.
+   */
+  requireUsableKey() {
+    if (this.hasKey && !couldBeKey(this.apiKey)) throw new ApiError(0, "auth", UNUSABLE_KEY);
+  }
   headers(extra = {}) {
-    return this.apiKey ? { ...extra, Authorization: `Bearer ${this.apiKey}` } : { ...extra };
+    const headers = { ...extra, "User-Agent": USER_AGENT };
+    return this.apiKey ? { ...headers, Authorization: `Bearer ${this.apiKey}` } : headers;
   }
   async request(path2, init) {
+    this.requireUsableKey();
     let res;
     try {
       res = await this.doFetch(`${this.baseUrl}${path2}`, init);
@@ -64616,6 +64632,7 @@ async function submitJob(deps, jobType, params, inputFiles, inputPaths) {
   if (!checked.ok) {
     throw new ApiError(0, "invalid_request", checked.problems.map((p) => `- ${p}`).join("\n"));
   }
+  deps.api.requireUsableKey();
   const spec = fileSchemaFor(jobType);
   const bringsFiles = Boolean(inputFiles?.length) || Boolean(inputPaths?.length);
   if (bringsFiles && !deps.api.hasKey) {
@@ -65049,7 +65066,7 @@ function createServer() {
   assertContractConsistent();
   const server = new import_mcp2.McpServer({
     name: "rftools",
-    version: "2.20.1"
+    version: "2.21.0"
   });
   const api = new RftoolsApi();
   registerCalculatorTools(server, { api, engineVersion: ENGINE_VERSION });

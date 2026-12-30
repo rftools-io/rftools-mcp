@@ -370,6 +370,9 @@ export async function submitJob(
     throw new ApiError(0, 'invalid_request', checked.problems.map((p) => `- ${p}`).join('\n'));
   }
 
+  // Before a file is read: an unusable key would only be refused after it.
+  deps.api.requireUsableKey();
+
   const spec = fileSchemaFor(jobType);
   // A call that carries files needs a key, and saying so here means saying it
   // before anything is read off this machine and before a byte leaves it.
