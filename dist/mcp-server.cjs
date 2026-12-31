@@ -56909,7 +56909,7 @@ function getCalculatorsByCategory(category) {
 // ../rftools-mcp/package.json
 var package_default = {
   name: "rftools-mcp",
-  version: "2.21.0",
+  version: "2.22.0",
   mcpName: "io.github.rftools-io/rftools",
   type: "module",
   description: "MCP server for rftools.io — 259 RF & electronics calculators for AI agents via the MCP",
@@ -60187,7 +60187,7 @@ var rf_cascade_default = {
     stages: {
       type: "string",
       "x-label": "Stage Definitions (JSON)",
-      "x-tooltip": 'Array of stage objects. type: "amp"|"filter"|"attenuator"|"mixer"|"switch". Passive stages (filter/attenuator/switch) automatically set NF = |gain|.'
+      "x-tooltip": `Array of stage objects. type: "amp"|"filter"|"attenuator"|"mixer"|"switch". Passive stages (filter/attenuator/switch) automatically set NF = |gain|. Optional tolerances of a stage, one standard deviation in dB, 0 to 10: gain_sigma_db, nf_sigma_db, iip3_sigma_db. Left out, an active stage varies by 0.5, 0.3 and 2 dB, and a passive stage's gain by a tenth of its loss (0.05 to 0.25 dB).`
     },
     nfSpec_db: {
       type: "number",
@@ -64359,7 +64359,7 @@ var agent_copy_default = {
       example: {
         source: "defaults",
         arguments: {
-          stages: '[{"name":"LNA","type":"amp","gain_db":15,"nf_db":1.5,"iip3_dbm":-5,"p1db_dbm":-15},{"name":"BPF","type":"filter","gain_db":-1.5,"nf_db":1.5,"iip3_dbm":40,"p1db_dbm":30},{"name":"Mixer","type":"mixer","gain_db":-7,"nf_db":8,"iip3_dbm":12,"p1db_dbm":2},{"name":"IF Amp","type":"amp","gain_db":20,"nf_db":4,"iip3_dbm":10,"p1db_dbm":0},{"name":"IF Filter","type":"filter","gain_db":-2,"nf_db":2,"iip3_dbm":40,"p1db_dbm":30},{"name":"ADC Driver","type":"amp","gain_db":6,"nf_db":6,"iip3_dbm":18,"p1db_dbm":8}]'
+          stages: '[{"name":"LNA","type":"amp","gain_db":15,"nf_db":1.5,"iip3_dbm":-5,"p1db_dbm":-15},{"name":"BPF","type":"filter","gain_db":-1.5,"nf_db":1.5},{"name":"Mixer","type":"mixer","gain_db":-7,"nf_db":8,"iip3_dbm":12,"p1db_dbm":2},{"name":"IF Amp","type":"amp","gain_db":20,"nf_db":4,"iip3_dbm":10,"p1db_dbm":0},{"name":"IF Filter","type":"filter","gain_db":-2,"nf_db":2},{"name":"ADC Driver","type":"amp","gain_db":6,"nf_db":6,"iip3_dbm":18,"p1db_dbm":8}]'
         }
       }
     },
@@ -65066,7 +65066,7 @@ function createServer() {
   assertContractConsistent();
   const server = new import_mcp2.McpServer({
     name: "rftools",
-    version: "2.21.0"
+    version: "2.22.0"
   });
   const api = new RftoolsApi();
   registerCalculatorTools(server, { api, engineVersion: ENGINE_VERSION });

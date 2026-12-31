@@ -106,6 +106,12 @@ Replace `rfc_your_key_here` with your key, or omit the `env` block to run withou
 types, and five for the job lifecycle; plus the site's reference tables as
 resources.
 
+### What changed in 2.22.0
+
+- **`simulate_rf_cascade` takes each stage's own tolerances.** A stage in `stages` accepts `gain_sigma_db`, `nf_sigma_db` and `iip3_sigma_db`: how far that value varies in the Monte Carlo, one standard deviation in dB, from 0 to 10. When a datasheet gives a typical value and a maximum, use a third of the difference.
+- **A passive stage no longer varies like an amplifier.** The gain of a filter, attenuator or switch without a stated tolerance varies by a tenth of its loss, between 0.05 and 0.25 dB, instead of 0.5 dB. Earlier yields of a chain with passive stages usually read low. The service computes this, so older versions of this server get it too.
+- **The result says what was varied.** `monteCarlo.stageSpreads` lists each stage's tolerances and whether they were stated or assumed; it replaces `assumedSpreads`. A warning names a passive stage whose IIP3 was not used.
+
 ### What changed in 2.21.0
 
 - **A key that cannot work is refused on your machine, with the way to fix it.** That is a placeholder from this README, or a value that is not in the form of a key, such as an unexpanded `${RFTOOLS_API_KEY}`. The message says where to create a key, that no paid plan is needed for one, and that the server has to be restarted. Calculators that run locally keep working.
