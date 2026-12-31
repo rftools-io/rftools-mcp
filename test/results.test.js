@@ -293,3 +293,27 @@ test('a heavy path that does not resolve is ignored', () => {
   assert.deepEqual(value.summary, { a: 1 });
   assert.equal(value.x, 2);
 });
+
+// openspec results-say-what-passes: an agent acts on these, so they reach it
+// whole, beside a spectrum that does not.
+test('what would pass reaches the agent whole', () => {
+  const curve = Array.from({ length: 300 }, (_, i) => i);
+  const emi = {
+    freqHz: curve, p95_dbuVm: curve, marginDb_p95: curve,
+    summary: {
+      overallPass: false, worstMarginDb: -13.9,
+      sources: { stronger: 'cable', strongerByDb: 50.8, cableMarginDb: -13.9, loopMarginDb: 10.72 },
+      wouldPass: { cmCurrent_uA: 1.6, loopArea_cm2: null },
+    },
+  };
+  const { value } = summariseResult(emi);
+  assert.deepEqual(value.summary, emi.summary);
+
+  const caps = ['1nF/0402', '10nF/0402', '100nF/0402', '1µF/0402', '10µF/0603', '47µF/0805', '100µF/1206']
+    .map((type, i) => ({ type, count: i + 1 }));
+  const pdn = {
+    freqHz: curve, zPdnDb: curve,
+    summary: { passes: false, smallestPassing: { count: 28, caps, worstMohm: 105.166, limit: 200, unreachable: [] } },
+  };
+  assert.deepEqual(summariseResult(pdn).value.summary, pdn.summary);
+});
