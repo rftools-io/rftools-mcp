@@ -48,6 +48,7 @@ FIXTURE_NAMES=(
   magnetics-verified.json
   terrain-coverage-pro.json
   terrain-sites-points.json
+  rf-cascade-six-chains.json
 )
 
 if [ ! -d "$JOB_SCHEMAS_SRC" ] || [ ! -f "$PROVENANCE_SRC" ] || [ ! -f "$AGENT_COPY_SRC" ]; then

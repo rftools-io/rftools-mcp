@@ -53,6 +53,8 @@ export interface JobParamSchema {
   'x-derived'?: string;
   /** Enum values a paid tier is required for. */
   'x-paidOnly'?: string[];
+  /** How many chains one request compares, its own included, per plan. */
+  'x-maxChains'?: { free: number; paid: number };
   'x-dimensionless'?: boolean;
   'x-step'?: number;
   /** Source file describing a structure the schema does not: pass it through as given. */

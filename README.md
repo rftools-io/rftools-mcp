@@ -106,6 +106,11 @@ Replace `rfc_your_key_here` with your key, or omit the `env` block to run withou
 types, and five for the job lifecycle; plus the site's reference tables as
 resources.
 
+### What changed in 2.23.0
+
+- **`simulate_rf_cascade` compares receiver chains in one run.** Give the other chains in `alternatives`, a JSON array of `{"name", "stages"}`, and name the first with `referenceName`. All are held to the same specifications and the same random draws. The free plan compares 2 chains, and Pro and API compare 8; a run counts once.
+- **The comparison comes back whole.** `comparison` has a row per chain with its figures, its yields and the specifications it meets. `best` is the chain with the highest yield, or `null` when `tied` lists chains that cannot be told apart. Each other chain's full result is in `alternatives`, with `full: true`.
+
 ### What changed in 2.22.0
 
 - **`simulate_rf_cascade` takes each stage's own tolerances.** A stage in `stages` accepts `gain_sigma_db`, `nf_sigma_db` and `iip3_sigma_db`: how far that value varies in the Monte Carlo, one standard deviation in dB, from 0 to 10. When a datasheet gives a typical value and a maximum, use a third of the difference.

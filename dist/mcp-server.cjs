@@ -56909,7 +56909,7 @@ function getCalculatorsByCategory(category) {
 // ../rftools-mcp/package.json
 var package_default = {
   name: "rftools-mcp",
-  version: "2.22.0",
+  version: "2.23.0",
   mcpName: "io.github.rftools-io/rftools",
   type: "module",
   description: "MCP server for rftools.io — 259 RF & electronics calculators for AI agents via the MCP",
@@ -57985,6 +57985,7 @@ var CALCULATOR_STATEMENTS = {
 var job_schemas_default = {
   $generated: "GENERATED FILE — do not edit. Source of truth is frontend/src/lib/tools/registry.ts; regenerate with cd frontend && npx tsx --tsconfig tsconfig.json ../scripts/sync_job_schemas.ts",
   checks: [
+    "alternatives_well_formed",
     "converter_duty_in_ccm_range",
     "converter_load_nonzero",
     "crossover_solve_supported",
@@ -60168,7 +60169,8 @@ var rf_cascade_default = {
   "x-title": "RF Cascade Budget Analyzer",
   "x-formulaRef": "Noise Figures of Radio Receivers, Harald T. Friis, Proc. IRE 32(7), pp. 419–422 (1944)",
   "x-checks": [
-    "stages_well_formed"
+    "stages_well_formed",
+    "alternatives_well_formed"
   ],
   "x-files": {
     min: 0,
@@ -60188,6 +60190,22 @@ var rf_cascade_default = {
       type: "string",
       "x-label": "Stage Definitions (JSON)",
       "x-tooltip": `Array of stage objects. type: "amp"|"filter"|"attenuator"|"mixer"|"switch". Passive stages (filter/attenuator/switch) automatically set NF = |gain|. Optional tolerances of a stage, one standard deviation in dB, 0 to 10: gain_sigma_db, nf_sigma_db, iip3_sigma_db. Left out, an active stage varies by 0.5, 0.3 and 2 dB, and a passive stage's gain by a tenth of its loss (0.05 to 0.25 dB).`
+    },
+    alternatives: {
+      type: "string",
+      "x-derived": "none (absent means one chain)",
+      "x-label": "Chains to compare",
+      "x-tooltip": `Other chains to compare with the one in stages, in one run: a JSON array of {"name": "...", "stages": [...]}, each stages list as in stages. All are held to the same specifications, input power and bandwidth, and share the random draws. The result's comparison gives each chain's figures and yield, and names the highest yield, or says which cannot be told apart. One request compares 2 chains on the free plan and 8 on Pro and API, and counts as one call.`,
+      "x-maxChains": {
+        free: 2,
+        paid: 8
+      }
+    },
+    referenceName: {
+      type: "string",
+      "x-derived": "none (absent means Chain 1)",
+      "x-label": "First chain's name",
+      "x-tooltip": "What the comparison calls the chain in stages, up to 60 characters."
     },
     nfSpec_db: {
       type: "number",
@@ -63923,7 +63941,7 @@ var HEADLINE_KEYS = /* @__PURE__ */ new Set([
   // The answer of a terrain sites run: the chosen set, its standing and the solver.
   "selection"
 ]);
-var WHOLE_KEYS = ["provenance", "answer"];
+var WHOLE_KEYS = ["provenance", "answer", "comparison"];
 var DEFAULTS = {
   maxSeries: 50,
   maxSeriesChars: 2048,
@@ -64515,6 +64533,8 @@ function freeLaneBounds(jobType) {
     if (prop["x-paidOnly"]?.length) {
       bounds.push(`${name} cannot be ${prop["x-paidOnly"].join(" or ")} without a paid key`);
     }
+    const chains = prop["x-maxChains"];
+    if (chains) bounds.push(`${name}: ${chains.free} chains in all (${chains.paid} with a paid key)`);
   }
   return bounds;
 }
@@ -65066,7 +65086,7 @@ function createServer() {
   assertContractConsistent();
   const server = new import_mcp2.McpServer({
     name: "rftools",
-    version: "2.22.0"
+    version: "2.23.0"
   });
   const api = new RftoolsApi();
   registerCalculatorTools(server, { api, engineVersion: ENGINE_VERSION });

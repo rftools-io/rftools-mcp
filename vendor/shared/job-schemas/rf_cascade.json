@@ -6,7 +6,8 @@
   "x-title": "RF Cascade Budget Analyzer",
   "x-formulaRef": "Noise Figures of Radio Receivers, Harald T. Friis, Proc. IRE 32(7), pp. 419–422 (1944)",
   "x-checks": [
-    "stages_well_formed"
+    "stages_well_formed",
+    "alternatives_well_formed"
   ],
   "x-files": {
     "min": 0,
@@ -26,6 +27,22 @@
       "type": "string",
       "x-label": "Stage Definitions (JSON)",
       "x-tooltip": "Array of stage objects. type: \"amp\"|\"filter\"|\"attenuator\"|\"mixer\"|\"switch\". Passive stages (filter/attenuator/switch) automatically set NF = |gain|. Optional tolerances of a stage, one standard deviation in dB, 0 to 10: gain_sigma_db, nf_sigma_db, iip3_sigma_db. Left out, an active stage varies by 0.5, 0.3 and 2 dB, and a passive stage's gain by a tenth of its loss (0.05 to 0.25 dB)."
+    },
+    "alternatives": {
+      "type": "string",
+      "x-derived": "none (absent means one chain)",
+      "x-label": "Chains to compare",
+      "x-tooltip": "Other chains to compare with the one in stages, in one run: a JSON array of {\"name\": \"...\", \"stages\": [...]}, each stages list as in stages. All are held to the same specifications, input power and bandwidth, and share the random draws. The result's comparison gives each chain's figures and yield, and names the highest yield, or says which cannot be told apart. One request compares 2 chains on the free plan and 8 on Pro and API, and counts as one call.",
+      "x-maxChains": {
+        "free": 2,
+        "paid": 8
+      }
+    },
+    "referenceName": {
+      "type": "string",
+      "x-derived": "none (absent means Chain 1)",
+      "x-label": "First chain's name",
+      "x-tooltip": "What the comparison calls the chain in stages, up to 60 characters."
     },
     "nfSpec_db": {
       "type": "number",

@@ -67,6 +67,8 @@ test('the note names the bounds the contract puts on the free lane', () => {
   const antenna = freeLaneBounds('antenna_sim');
   assert.ok(antenna.join(' ').includes('optimize'), antenna.join(' '));
 
+  assert.match(freeLaneBounds('rf_cascade').join(' '), /alternatives: 2 chains in all \(8 with a paid key\)/);
+
   // A job type the contract puts no tier bound on says nothing extra.
   assert.deepEqual(freeLaneBounds('emi_radiated'), []);
 

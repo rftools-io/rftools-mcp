@@ -29,9 +29,11 @@ const HEADLINE_KEYS = new Set([
  * Whole beside the budget, as `provenance` is: a terrain profile's `answer`
  * (openspec terrain-clearance-answer), the verdict, what blocks the path and
  * the clearance heights. It is 2.5 kB of nested figures, so inside the budget
- * it was the first block to go, or took the path loss's place.
+ * it was the first block to go, or took the path loss's place. The same for an
+ * RF cascade's `comparison` (openspec cascade-compare-chains): one row per
+ * chain, at most eight, which is what a caller comparing chains came for.
  */
-const WHOLE_KEYS = ['provenance', 'answer'] as const;
+const WHOLE_KEYS = ['provenance', 'answer', 'comparison'] as const;
 
 export interface SummariseOptions {
   /** Arrays longer than this are described rather than listed. */

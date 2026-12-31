@@ -317,3 +317,14 @@ test('what would pass reaches the agent whole', () => {
   };
   assert.deepEqual(summariseResult(pdn).value.summary, pdn.summary);
 });
+
+// openspec cascade-compare-chains: six chains' whole results are 37 kB; the
+// rows that compare them are what was asked for.
+test('a comparison of chains reaches the agent whole, without each chain\'s own result', () => {
+  const six = fixture('rf-cascade-six-chains.json');
+  const { value } = summariseResult(six);
+  assert.deepEqual(value.comparison, six.comparison);
+  assert.equal(value.comparison.chains.length, 6);
+  assert.ok(value.alternatives.elided, JSON.stringify(value.alternatives).slice(0, 80));
+  assert.ok(JSON.stringify(value).length < 10_000);
+});

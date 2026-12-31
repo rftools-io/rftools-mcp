@@ -132,7 +132,7 @@
               "boundary": 1,
               "x": -0.000175,
               "width": 0.00035,
-              "thickness": 3.5e-05
+              "thickness": 0.000035
             }
           ],
           "frequencies": [
@@ -219,7 +219,7 @@
           "antGainTx_dbi": 35,
           "antGainRx_dbi": 35,
           "noiseFig_db": 4,
-          "pulseWidth_s": 1e-05,
+          "pulseWidth_s": 0.00001,
           "nPulses": 20,
           "swerlingModel": "1",
           "targetRcs_dbsm": 5,
@@ -279,7 +279,7 @@
           "Vin": 12,
           "Vout": 5,
           "Iout": 2,
-          "L": 4.7e-05
+          "L": 0.000047
         }
       }
     },

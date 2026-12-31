@@ -1,6 +1,7 @@
 {
   "$generated": "GENERATED FILE — do not edit. Source of truth is frontend/src/lib/tools/registry.ts; regenerate with cd frontend && npx tsx --tsconfig tsconfig.json ../scripts/sync_job_schemas.ts",
   "checks": [
+    "alternatives_well_formed",
     "converter_duty_in_ccm_range",
     "converter_load_nonzero",
     "crossover_solve_supported",

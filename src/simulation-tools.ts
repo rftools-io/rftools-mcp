@@ -153,7 +153,7 @@ export function freeLaneNote(jobType?: string): string {
   return parts.join(' ');
 }
 
-/** The free-lane bounds this job type's contract states, from x-tier and x-paidOnly. */
+/** The free-lane bounds this job type's contract states, from x-tier, x-paidOnly and x-maxChains. */
 export function freeLaneBounds(jobType: string): string[] {
   const schema = JOB_SCHEMAS[jobType];
   if (!schema) return [];
@@ -169,6 +169,8 @@ export function freeLaneBounds(jobType: string): string[] {
     if (prop['x-paidOnly']?.length) {
       bounds.push(`${name} cannot be ${prop['x-paidOnly'].join(' or ')} without a paid key`);
     }
+    const chains = prop['x-maxChains'];
+    if (chains) bounds.push(`${name}: ${chains.free} chains in all (${chains.paid} with a paid key)`);
   }
   return bounds;
 }
