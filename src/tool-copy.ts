@@ -79,8 +79,8 @@ export function questionOf(description: string): string {
 // ── Annotations (design D7) ─────────────────────────────────────────────────
 //
 // openWorldHint is false on every tool: each one talks only to rftools.io's own
-// service, or to nothing at all. destructiveHint is false on every tool:
-// nothing here deletes or overwrites anything that exists.
+// service, or to nothing at all. destructiveHint is true on disconnect_account
+// alone, which deletes the saved key: nothing else deletes or overwrites anything.
 
 /** Lists, searches, describes, calculates locally, or reads a job: no effect anywhere. */
 export const READS: Omit<ToolAnnotations, 'title'> = {
@@ -100,6 +100,22 @@ export const SPENDS_ALLOWANCE: Omit<ToolAnnotations, 'title'> = {
   readOnlyHint: false,
   destructiveHint: false,
   idempotentHint: false,
+  openWorldHint: false,
+};
+
+/** Starts a sign-in: not read-only, since approving it makes a key. Asked again, it continues the same one. */
+export const CONNECTS_ACCOUNT: Omit<ToolAnnotations, 'title'> = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
+
+/** Deletes the saved key from this computer. */
+export const DISCONNECTS_ACCOUNT: Omit<ToolAnnotations, 'title'> = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  idempotentHint: true,
   openWorldHint: false,
 };
 

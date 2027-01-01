@@ -29,13 +29,11 @@ export interface SolveArgs {
 /**
  * What `/v1/calculate/solve` needs authenticated for, said before anything is
  * sent — the same reasoning as `UPLOAD_NEEDS_KEY` in `api.ts`: the service
- * would otherwise answer a bare 401 with no mention of the variable this host
- * has to set.
+ * would otherwise answer a bare 401 with no mention of how to sign in.
  */
 export const SOLVE_NEEDS_KEY =
-  'solve_calculation calls the metered POST /calculate/solve endpoint, which needs an API key — ' +
-  'the same one POST /calculate itself requires. Unlike run_calculation, this does not run locally ' +
-  'or for free. Set RFTOOLS_API_KEY. A free key: https://rftools.io/dashboard';
+  'solve_calculation runs on rftools.io, not locally, and needs an account: each solve is one of its monthly ' +
+  'API calls. Call connect_account to sign in; a free account is enough.';
 
 /** The request body: exactly the fields the caller named. Nothing is defaulted in here. */
 export function buildSolveBody(args: SolveArgs): SolveRequestBody {
@@ -57,6 +55,7 @@ export function solveErrorText(err: unknown): string {
 }
 
 export async function handleSolve(api: RftoolsApi, args: SolveArgs): Promise<ToolText> {
+  await api.ready();
   if (!api.hasKey) {
     return { content: [{ type: 'text' as const, text: SOLVE_NEEDS_KEY }], isError: true };
   }

@@ -4,7 +4,7 @@
 // bare 401 costs a round trip and tells the agent nothing it can act on — an
 // agent reading "auth" with no other information retries the same call with
 // the same empty header. So the refusal is made here, in one sentence naming
-// the variable the host has to set, before a byte is read off this machine.
+// the tool that signs in, before a byte is read off this machine.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,8 +28,9 @@ function everything() {
   ]);
 }
 
-test('the sentence names the variable the host has to set', () => {
-  assert.match(UPLOAD_NEEDS_KEY, /RFTOOLS_API_KEY/);
+test('the sentence names the tool that signs in, and that no paid plan is needed', () => {
+  assert.match(UPLOAD_NEEDS_KEY, /connect_account/);
+  assert.match(UPLOAD_NEEDS_KEY, /free one is enough/);
 });
 
 test('inline content without a key is refused before any request', async () => {
@@ -42,7 +43,7 @@ test('inline content without a key is refused before any request', async () => {
     ]),
     (err) => {
       assert.equal(err.kind, 'auth');
-      assert.equal(err.message, UPLOAD_NEEDS_KEY);
+      assert.equal(err.message, `${UPLOAD_NEEDS_KEY} Nothing was sent.`);
       return true;
     },
   );
@@ -60,7 +61,7 @@ test('a local path without a key is refused before the file is read', async () =
     () => submitJob(deps, 'sparam_pipeline', {}, undefined, ['/tmp/dut.s2p']),
     (err) => {
       assert.equal(err.kind, 'auth');
-      assert.equal(err.message, UPLOAD_NEEDS_KEY);
+      assert.equal(err.message, `${UPLOAD_NEEDS_KEY} Nothing was sent.`);
       return true;
     },
   );
@@ -116,7 +117,7 @@ test('with a key the upload path is unchanged', async () => {
 test('the tool listing says file tools need a key', () => {
   const listing = jsonOf(handleListTools());
   assert.equal(listing.fileToolsNeedKey, UPLOAD_NEEDS_KEY);
-  assert.match(listing.keyless, /RFTOOLS_API_KEY/);
+  assert.match(listing.keyless, /connect_account/);
   // The old sentence read as though a key changed only the lane.
   assert.match(listing.keyless, /takes no file/);
 });
@@ -134,7 +135,7 @@ test('the listed tool descriptions carry it too', async () => {
     assert.ok(withFiles.length > 0, 'expected at least one file-input tool');
     for (const t of withFiles) {
       const described = JSON.stringify(t.inputSchema.properties.inputFiles);
-      assert.ok(described.includes('RFTOOLS_API_KEY'), `${t.name}: ${described}`);
+      assert.ok(described.includes('connect_account'), `${t.name}: ${described}`);
     }
   } finally {
     await close();
@@ -156,7 +157,7 @@ test('a file-input tool called through the host refuses with the sentence', asyn
       },
     });
     assert.equal(out.isError, true);
-    assert.match(out.content[0].text, /RFTOOLS_API_KEY/);
+    assert.match(out.content[0].text, /connect_account/);
     assert.equal(fetchImpl.calls.length, 0);
   } finally {
     await close();

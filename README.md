@@ -10,21 +10,37 @@ Give Claude, Cursor, or any MCP-compatible AI assistant access to validated engi
 
 ## Quick Start
 
-Calculators work with no API key, and so do the simulation tools: without one, a job runs on the free lane. A key raises the limits — sign up at [rftools.io](https://rftools.io) and generate one from your dashboard. Two things need a key: uploading a file, and `solve_calculation`. Set `RFTOOLS_API_KEY`.
+1. Add the server to your app, as shown under [Setup](#setup). No key is needed to start.
+2. Ask your agent: "Connect my rftools account." It shows a link and a short code. Approve the code in your browser, and the next simulation runs on your plan. There is nothing to paste and nothing to restart.
+
+The second step is optional. All 259 calculators run on your machine without an account, and simulations run on the free lane. Two things need an account, and a free one is enough: uploading a file, and `solve_calculation`.
+
+## Your account
+
+`connect_account` signs in and `disconnect_account` signs out. What to know:
+
+- **The key is never shown.** Approving the code makes an ordinary API key for your account. Neither the agent nor the conversation sees it.
+- **It is saved on your computer**, readable by you only, in `~/.config/rftools/credentials.json` (`%APPDATA%\rftools\credentials.json` on Windows). The [rftools Python SDK](https://pypi.org/project/rftools-io/) uses the same file, so one sign-in serves both. It is sent to rftools.io only.
+- **Each sign-in makes one key**, which counts toward your plan's limit: Free 1, Pro 3, API 5. It is listed on your [dashboard](https://rftools.io/dashboard) as `rftools-mcp`, with the date.
+- **Signing out deletes the saved key from this computer.** The key itself works until you revoke it on the dashboard.
+
+Every plan includes API calls: Free 5 a month, Pro 100, API 10,000. The free plan also gets 25 calls once, spent after the month's. They are calls, not runs: a simulation on your account is one call, and so is `solve_calculation`. Without an account, a simulation that takes no file uses none. On Pro or API a simulation also uses simulation credits. See [pricing](https://rftools.io/pricing/).
+
+A paid plan also unlocks the options the free lane cannot run, such as the antenna optimiser and the FDTD `fine` mesh. The table under [The 16 job types](#the-16-job-types) lists them all.
+
+### Setting a key yourself
+
+On a build server, or wherever no one can open a browser, create a key on your [dashboard](https://rftools.io/dashboard) and set it as `RFTOOLS_API_KEY` in the server's environment. In a JSON configuration file, that is an `env` block beside `args`:
+
+```json
+"env": {
+  "RFTOOLS_API_KEY": "rfc_your_key_here"
+}
+```
+
+Replace `rfc_your_key_here` with your key. A key set this way is used instead of a sign-in. The server reads it once, when it starts, so restart the server after changing it.
 
 ## Setup
-
-### Without API key
-
-All 259 calculators run locally with no sign-up required, and every simulation tool that takes no file still submits — on the free lane, with the free limits and the free-lane parameter bounds stated on the response.
-
-A job type that takes a file is the exception. Uploading a file needs an API key; set `RFTOOLS_API_KEY`. Without one, a call carrying `inputFiles` or `inputPaths` is refused here, with that sentence, before the file is read and before any request leaves this machine.
-
-### With API key
-
-Sign up at [rftools.io](https://rftools.io) and generate an API key from your [dashboard](https://rftools.io/dashboard). Every plan includes API calls: Free 5 a month, Pro 100, API 10,000. The free plan also gets 25 calls once, spent after the month's. They are calls, not runs: a simulation submitted with a key is one call, and so is `solve_calculation`. On a Pro or API key a simulation also uses simulation credits. See [pricing](https://rftools.io/pricing/).
-
-A paid key also unlocks the options the free lane cannot run, such as the antenna optimiser and the FDTD `fine` mesh. The table under [The 16 job types](#the-16-job-types) lists them all.
 
 ### Claude Desktop
 
@@ -35,30 +51,27 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
   "mcpServers": {
     "rftools": {
       "command": "npx",
-      "args": ["-y", "rftools-mcp"],
-      "env": {
-        "RFTOOLS_API_KEY": "rfc_your_key_here"
-      }
+      "args": ["-y", "rftools-mcp"]
     }
   }
 }
 ```
 
-Replace `rfc_your_key_here` with your key, or omit the `env` block to run without one: calculators, and simulations that take no file. Restart Claude Desktop after saving, and again whenever you change the key: the server reads it once, when it starts.
+Restart Claude Desktop after saving.
 
 ### Claude Code
 
 ```bash
-claude mcp add rftools-mcp -- npx -y rftools-mcp
+claude mcp add rftools --scope user -- npx -y rftools-mcp
 ```
 
-To add your API key:
+Then start a new Claude Code session. `--scope user` makes the server available in every project. If you added it earlier as `rftools-mcp`, run `claude mcp remove rftools-mcp` first.
+
+To set a key yourself:
 
 ```bash
-claude mcp add rftools-mcp -e RFTOOLS_API_KEY=rfc_your_key_here -- npx -y rftools-mcp
+claude mcp add rftools --scope user -e RFTOOLS_API_KEY=rfc_your_key_here -- npx -y rftools-mcp
 ```
-
-Replace `rfc_your_key_here` with your key, then start a new Claude Code session. To change the key later, run `claude mcp remove rftools-mcp` and add it again.
 
 ### Cursor
 
@@ -69,16 +82,13 @@ Add to `.cursor/mcp.json` in your project:
   "mcpServers": {
     "rftools": {
       "command": "npx",
-      "args": ["-y", "rftools-mcp"],
-      "env": {
-        "RFTOOLS_API_KEY": "rfc_your_key_here"
-      }
+      "args": ["-y", "rftools-mcp"]
     }
   }
 }
 ```
 
-Replace `rfc_your_key_here` with your key, or omit the `env` block to run without one. Restart Cursor after saving and whenever you change the key.
+Restart Cursor after saving.
 
 ### Windsurf
 
@@ -89,22 +99,26 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
   "mcpServers": {
     "rftools": {
       "command": "npx",
-      "args": ["-y", "rftools-mcp"],
-      "env": {
-        "RFTOOLS_API_KEY": "rfc_your_key_here"
-      }
+      "args": ["-y", "rftools-mcp"]
     }
   }
 }
 ```
 
-Replace `rfc_your_key_here` with your key, or omit the `env` block to run without one. Restart Windsurf after saving and whenever you change the key.
+Restart Windsurf after saving.
 
 ## Tools
 
-27 tools: six for calculators, one `simulate_*` tool for each of the 16 job
-types, and five for the job lifecycle; plus the site's reference tables as
-resources.
+29 tools: six for calculators, one `simulate_*` tool for each of the 16 job
+types, five for the job lifecycle, and two that sign in and out; plus the
+site's reference tables as resources.
+
+### What changed in 2.24.0
+
+- **Sign in from the agent.** `connect_account` shows a link and a code to approve in your browser, and your plan applies at once: no key to paste, no settings file, no restart. `disconnect_account` signs out. See [Your account](#your-account).
+- **A key you already set keeps working**, and is used first. To switch to signing in, remove `RFTOOLS_API_KEY` from the server's settings and restart it once.
+- **If you have run `rftools login`** in the Python SDK on this computer, this server now uses that account too.
+- **Refusals name the way to sign in.** Uploading a file or calling `solve_calculation` without an account says to call `connect_account`.
 
 ### What changed in 2.23.0
 
@@ -524,10 +538,9 @@ or open-world.
 ### Calculator tools
 
 `list_calculators`, `search_calculators`, `get_calculator_info`,
-`get_calculator_schema` and `run_calculation` need no API key — they run
+`get_calculator_schema` and `run_calculation` need no account — they run
 locally, for free. `solve_calculation` is the exception: it runs on rftools.io
-itself and needs a key, exactly as `run_calculation` needs none — see its own
-section below.
+itself and needs one — see its own section below.
 
 #### `list_calculators`
 
@@ -614,13 +627,13 @@ Run a calculator with specific inputs. Returns results with units, a link to the
 - `slug` (required): Calculator identifier
 - `inputs` (required): Object with input values, e.g. `{"traceWidth": 0.3, "substrateHeight": 0.2}`
 
-#### `solve_calculation` — needs an API key, spends one metered call
+#### `solve_calculation` — needs an account, spends one metered call
 
 Find the value of one calculator input that makes an output equal a target,
 instead of calling `run_calculation` in a loop to search for it yourself. The
 search runs server-side on rftools.io's own calculators — the same engine
-`/calculate` uses — so it needs an API key (`RFTOOLS_API_KEY`), the same one
-`/calculate` itself requires, and it is metered like any other API call.
+`/calculate` uses — so it needs an account (see [Your account](#your-account)),
+as `/calculate` itself does, and it is metered like any other API call.
 `reached: false` means no value inside the search range reaches the target;
 the value returned is then the nearest one the search found, not a guess.
 
@@ -644,11 +657,11 @@ return for the calculator at that value, provenance included.
 
 ---
 
-### Simulation tools — no API key required unless the job takes a file
+### Simulation tools — no account required unless the job takes a file
 
 Server-side jobs that are too heavy for in-browser computation. Each of the 16 job types is its own tool, `simulate_<name>`, whose input schema is generated from that job type's parameter contract: every parameter typed, with its unit, range, options, default and any free-lane bound stated. A call is checked against that contract before anything is sent, so a wrong parameter name comes back naming the key and the keys that are accepted, and spends no quota.
 
-**Quota:** each submission with a key is one API call: Free 5 a month (and 25 more, once), Pro 100, API 10,000. Pro and API runs also use simulation credits. Without a key a job that takes no file still runs, on the free lane, and the response says which limits applied. A job that takes a file needs a key — see **Files** below.
+**Quota:** each submission on an account is one API call: Free 5 a month (and 25 more, once), Pro 100, API 10,000. Pro and API runs also use simulation credits. Without an account a job that takes no file still runs, on the free lane, and the response says which limits applied. A job that takes a file needs an account — see **Files** below.
 
 **Waiting:** a `simulate_*` call submits and waits up to `waitSeconds` (default 90, maximum 600), polling immediately — a mode that finishes in a second costs no delay — and reporting progress to hosts that ask for it. On reaching the bound it returns the job id, status, progress and stage; the job keeps running, and `get_simulation_status` and `get_simulation_result` pick it up. `waitSeconds: 0` submits and returns at once.
 
@@ -658,7 +671,7 @@ Server-side jobs that are too heavy for in-browser computation. Each of the 16 j
 
 **Files:** a file-input job type takes either `inputFiles: [{name, content}]` (inline text, up to 5 MB in one call) or `inputPaths: ["/path/to/file.s2p"]` (read from this machine). The server obtains the presigned upload, sends the file, and submits the job with the resulting key.
 
-Uploading a file needs an API key; set `RFTOOLS_API_KEY`. The service refuses an anonymous upload, so this server refuses it first — locally, before the file is read and before any request is made — and says which variable to set rather than passing back a bare 401. The uploaded object is recorded against the key's account, and only that account may submit it.
+Uploading a file needs an account; a free one is enough, and `connect_account` signs in. The service refuses an anonymous upload, so this server refuses it first — locally, before the file is read and before any request is made — and says how to sign in rather than passing back a bare 401. The uploaded object is recorded against the account, and only that account may submit it.
 
 #### The 16 job types
 
@@ -689,7 +702,7 @@ Every job type with its tool name, parameter names, file rules, time budget and 
 
 #### `submit_simulation`
 
-Submit by job type and return at once with the job id, queue position and time budget. Takes `jobType`, `params`, and `inputFiles` / `inputPaths` for file-input job types — which need an API key; set `RFTOOLS_API_KEY`.
+Submit by job type and return at once with the job id, queue position and time budget. Takes `jobType`, `params`, and `inputFiles` / `inputPaths` for file-input job types, which need an account.
 
 #### `get_simulation_status`
 
@@ -796,12 +809,12 @@ AI Agent ←stdio→ rftools-mcp ←direct call→ calculator function
 ```
 
 **`solve_calculation`** is the one calculator tool that is not a direct call:
-it runs the search on rftools.io's own calculators, so it needs an API key
+it runs the search on rftools.io's own calculators, so it needs an account
 and is metered like a plain `/calculate` call — no queue, no polling, one
 request and one response.
 
 ```
-AI Agent ←stdio→ rftools-mcp ←HTTPS (key required)→ POST /calculate/solve
+AI Agent ←stdio→ rftools-mcp ←HTTPS (account required)→ POST /calculate/solve
 ```
 
 **Simulation tools** run server-side, on rftools.io's own workers. Their input schemas are generated at build time from the same parameter contract the website's forms are built from, so a contract change reaches the agent at the next release rather than through a hand-edited string. The server validates the call, uploads any files, submits the job, polls it within the wait bound while reporting progress, and returns a summarised result with a link to the whole payload.

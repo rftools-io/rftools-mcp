@@ -70,9 +70,12 @@ export const RESULT_URL_LIFETIME = '15 minutes';
 /** Identical submissions inside this window return the first job. */
 export const DEDUP_WINDOW_SECONDS = 60;
 
+/** The same, where a tool or a parameter that takes files is described: every agent pays for these words. */
+const FILES_NEED_ACCOUNT = 'Needs an account; connect_account signs in.';
+
 /** What a caller without a key can do, in the words list_simulation_tools and the manifest use. */
 export const KEYLESS_STATEMENT =
-  'Without RFTOOLS_API_KEY a job still runs, on the free lane — but only '
+  'Without an account a job still runs, on the free lane — but only '
   + 'a job that takes no file. ' + UPLOAD_NEEDS_KEY;
 
 /** What every simulate_* result carries besides its own values. */
@@ -142,14 +145,14 @@ function fail(message: string): ToolText {
 /** What a caller without a key needs told, once, on the response. */
 export function freeLaneNote(jobType?: string): string {
   const parts = [
-    'No RFTOOLS_API_KEY is set, so this ran on the free lane (no account needed).',
+    'This ran on the free lane, without an account.',
     TIER_LIMITS,
   ];
   if (jobType) {
     const bounds = freeLaneBounds(jobType);
     if (bounds.length) parts.push(`On the free lane this job type is bounded: ${bounds.join('; ')}.`);
   }
-  parts.push('A key raises the limits: https://rftools.io/dashboard');
+  parts.push('To use a Pro or API plan, call connect_account.');
   return parts.join(' ');
 }
 
@@ -380,7 +383,7 @@ export async function submitJob(
   // before anything is read off this machine and before a byte leaves it.
   const bringsFiles = Boolean(inputFiles?.length) || Boolean(inputPaths?.length);
   if (bringsFiles && !deps.api.hasKey) {
-    throw new ApiError(0, 'auth', UPLOAD_NEEDS_KEY);
+    throw new ApiError(0, 'auth', `${UPLOAD_NEEDS_KEY} Nothing was sent.`);
   }
   const files = await gatherFiles(deps, inputFiles, inputPaths);
   if (!spec && files.length > 0) {
@@ -431,6 +434,7 @@ export async function runAndWait(
   },
 ): Promise<ToolText> {
   if (!JOB_SCHEMAS[jobType]) return unknownJobType(jobType);
+  await deps.api.ready();
   const note = deps.api.hasKey ? undefined : freeLaneNote(jobType);
 
   let jobId: string;
@@ -608,7 +612,7 @@ const inlineFileSchema = z.object({
 });
 
 function fileFieldsFor(spec: JobFileSchema): Record<string, z.ZodTypeAny> {
-  const what = `${spec.min === 0 ? 'Optional. ' : ''}${spec.min}–${spec.max} file(s), ${spec.extensions.join(', ')}. ${UPLOAD_NEEDS_KEY}`;
+  const what = `${spec.min === 0 ? 'Optional. ' : ''}${spec.min}–${spec.max} file(s), ${spec.extensions.join(', ')}. ${FILES_NEED_ACCOUNT}`;
   return {
     inputFiles: z
       .array(inlineFileSchema)
@@ -665,7 +669,7 @@ export function toolDescriptionFor(jobType: string): string {
   if (spec) {
     inputs.push(
       `Takes ${spec.min === 0 ? 'up to' : `${spec.min} to`} ${spec.max} ${spec.extensions.join('/')} file(s) ` +
-        `via inputFiles (inline) or inputPaths (local paths); the server uploads them. ${UPLOAD_NEEDS_KEY}`,
+        `via inputFiles (inline) or inputPaths (local paths); the server uploads them. ${FILES_NEED_ACCOUNT}`,
     );
   }
   const bounds = [...freeLaneBounds(jobType), ...(copy.freeLimits ?? [])];
@@ -802,7 +806,7 @@ export function registerSimulationTools(server: McpServer, options: SimulationOp
           `count (${JOB_TYPES.length} today); the tier allowances; what runs without a key; how long a result link lives; the duplicate-` +
           'submission window; and for each job type its simulate_* tool name, jobType, title, parameter names, time ' +
           'budget, file rules and free-lane bounds.',
-        notes: `${TIER_LIMITS} A job runs without a key on the free lane; a job that takes a file does not. ${UPLOAD_NEEDS_KEY}`,
+        notes: `${TIER_LIMITS} A job runs without an account on the free lane; a job that takes a file does not. ${UPLOAD_NEEDS_KEY}`,
       }),
       inputSchema: z.object({}),
       annotations: annotate('List Simulation Tools', READS),
@@ -830,14 +834,15 @@ export function registerSimulationTools(server: McpServer, options: SimulationOp
         {
           jobType: z.enum(JOB_TYPES as [string, ...string[]]).describe('Which job type to run'),
           params: z.record(z.string(), z.unknown()).default({}).describe('Parameters for that job type, validated locally against its contract'),
-          inputFiles: z.array(inlineFileSchema).optional().describe(`Inline files for file-input job types. ${UPLOAD_NEEDS_KEY}`),
-          inputPaths: z.array(z.string()).optional().describe(`Local file paths for file-input job types. ${UPLOAD_NEEDS_KEY}`),
+          inputFiles: z.array(inlineFileSchema).optional().describe(`Inline files for file-input job types. ${FILES_NEED_ACCOUNT}`),
+          inputPaths: z.array(z.string()).optional().describe(`Local file paths for file-input job types. ${FILES_NEED_ACCOUNT}`),
         },
         'submit_simulation',
       ),
     },
     async (args: { jobType: string; params?: Record<string, unknown>; inputFiles?: InlineFile[]; inputPaths?: string[] }) => {
       if (!JOB_SCHEMAS[args.jobType]) return unknownJobType(args.jobType) as never;
+      await deps.api.ready();
       const note = deps.api.hasKey ? undefined : freeLaneNote(args.jobType);
       try {
         const { submit } = await submitJob(deps, args.jobType, args.params ?? {}, args.inputFiles, args.inputPaths);
@@ -914,8 +919,8 @@ export function registerSimulationTools(server: McpServer, options: SimulationOp
         {
           jobType: z.enum(JOB_TYPES as [string, ...string[]]).describe('Which job type to run'),
           params: z.record(z.string(), z.unknown()).default({}).describe('Parameters for that job type'),
-          inputFiles: z.array(inlineFileSchema).optional().describe(`Inline files for file-input job types. ${UPLOAD_NEEDS_KEY}`),
-          inputPaths: z.array(z.string()).optional().describe(`Local file paths for file-input job types. ${UPLOAD_NEEDS_KEY}`),
+          inputFiles: z.array(inlineFileSchema).optional().describe(`Inline files for file-input job types. ${FILES_NEED_ACCOUNT}`),
+          inputPaths: z.array(z.string()).optional().describe(`Local file paths for file-input job types. ${FILES_NEED_ACCOUNT}`),
           waitSeconds: z
             .number()
             .min(0)

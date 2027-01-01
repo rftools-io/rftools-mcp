@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { getAllCalculators } from '@/lib/calculators/registry';
 import packageJson from './package.json' with { type: 'json' };
+import { Account, registerAccountTools } from './src/account.ts';
 import { RftoolsApi, UPLOAD_NEEDS_KEY } from './src/api.ts';
 import { CALCULATOR_STATEMENTS, registerCalculatorTools } from './src/calculator-tools.ts';
 import { JOB_TYPES, assertContractConsistent } from './src/job-schemas.ts';
@@ -34,19 +35,20 @@ export const ENGINE_VERSION = `mcp@${packageJson.version}`;
  *
  * Registration order is the tools/list order, and it is fixed: the calculator
  * tools, then one simulate_* tool per job type in index order, then the job
- * lifecycle tools. The manifest and the /agents page list them in this order.
+ * lifecycle tools, then the two that sign in and out. The manifest and the /agents page list them in this order.
  */
 export function createServer(): McpServer {
   assertContractConsistent();
 
   const server = new McpServer({
     name: 'rftools',
-    version: '2.23.0',
+    version: '2.24.0',
   });
 
   // Shared with the simulation tools below, so a test that overrides the
   // fetch or the key for one overrides it for both.
-  const api = new RftoolsApi();
+  const account = new Account();
+  const api = new RftoolsApi({ account });
 
   // list, search, describe, schema, run (locally) and solve (on rftools.io).
   registerCalculatorTools(server, { api, engineVersion: ENGINE_VERSION });
@@ -54,6 +56,9 @@ export function createServer(): McpServer {
   // --- the simulation surface: one typed tool per job type, generated from
   //     shared/job-schemas, plus the lifecycle tools ---
   registerSimulationTools(server, { api });
+
+  // --- connect_account and disconnect_account ---
+  registerAccountTools(server, account);
 
   // --- the /reference/ tables as resources ---
   registerReferenceResources(server);

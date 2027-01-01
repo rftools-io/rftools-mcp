@@ -4,7 +4,9 @@
 // Every network interaction in these tests goes through the scripted fetch.
 // Nothing here reaches rftools.io.
 
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -12,6 +14,12 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { RftoolsApi } from '../src/api.ts';
 import { registerSimulationTools } from '../src/simulation-tools.ts';
+
+// No test may read or write the real saved key of whoever runs it, nor use
+// their RFTOOLS_API_KEY: the built server looks for both.
+process.env.XDG_CONFIG_HOME = mkdtempSync(join(tmpdir(), 'rftools-mcp-test-'));
+delete process.env.RFTOOLS_API_KEY;
+delete process.env.RFTOOLS_API_BASE;
 
 /**
  * The base the tests point the client at. It carries a path prefix, as the

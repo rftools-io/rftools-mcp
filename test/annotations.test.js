@@ -24,6 +24,9 @@ const READ_ONLY = new Set([
   'get_simulation_result',
 ]);
 
+/** The two that sign in and out (openspec mcp-account-sign-in): they spend nothing, but change what is saved here. */
+const ACCOUNT = new Set(['connect_account', 'disconnect_account']);
+
 /** Each tool's missing annotations, named — the check the suite runs on the real listing. */
 function missingAnnotations(tools) {
   const problems = [];
@@ -48,7 +51,7 @@ test.before(async () => {
 });
 
 test('every tool has a title and all four hints', () => {
-  assert.equal(listing.length, 27);
+  assert.equal(listing.length, 29);
   assert.deepEqual(missingAnnotations(listing), []);
   for (const tool of listing) assert.equal(tool.annotations.title, tool.title, tool.name);
 });
@@ -73,7 +76,7 @@ test('tools that only list, search, describe, calculate locally or read a job ar
 });
 
 test('tools that start a job or spend a metered call are neither read-only nor idempotent', () => {
-  const spending = listing.filter((t) => !READ_ONLY.has(t.name));
+  const spending = listing.filter((t) => !READ_ONLY.has(t.name) && !ACCOUNT.has(t.name));
   assert.deepEqual(
     spending.map((t) => t.name).filter((n) => !n.startsWith('simulate_')).sort(),
     ['run_simulation', 'solve_calculation', 'submit_simulation'],
@@ -85,9 +88,16 @@ test('tools that start a job or spend a metered call are neither read-only nor i
   }
 });
 
-test('nothing is destructive and nothing reaches beyond rftools.io', () => {
+test('signing in and out is never read-only, and asking twice changes nothing more', () => {
+  for (const tool of listing.filter((t) => ACCOUNT.has(t.name))) {
+    assert.equal(tool.annotations.readOnlyHint, false, tool.name);
+    assert.equal(tool.annotations.idempotentHint, true, tool.name);
+  }
+});
+
+test('only deleting the saved key is destructive, and nothing reaches beyond rftools.io', () => {
   for (const tool of listing) {
-    assert.equal(tool.annotations.destructiveHint, false, tool.name);
+    assert.equal(tool.annotations.destructiveHint, tool.name === 'disconnect_account', tool.name);
     assert.equal(tool.annotations.openWorldHint, false, tool.name);
   }
 });

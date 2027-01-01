@@ -24,16 +24,17 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { DESCRIPTION_MAX_CHARS, LISTING_BUDGET_BYTES, TOOL_NAME_MAX_CHARS, questionOf } from './tool-copy.ts';
 
-export type ToolGroup = 'calculator' | 'simulate' | 'job';
+export type ToolGroup = 'calculator' | 'simulate' | 'job' | 'account';
 
 /**
  * The same split `scripts/inventory.py` makes when it counts the bundle's
  * tools for CLAUDE.md: `simulate_*`, then anything about calculators, then the
- * job lifecycle tools.
+ * job lifecycle tools, and the two that sign in and out.
  */
 export function toolGroup(name: string): ToolGroup {
   if (name.startsWith('simulate_')) return 'simulate';
   if (name.includes('calculat')) return 'calculator';
+  if (name.endsWith('_account')) return 'account';
   return 'job';
 }
 
@@ -77,7 +78,7 @@ export async function buildManifest(server: McpServer, info: ManifestInfo): Prom
       'resourceTemplates',
     );
 
-    const byGroup: Record<ToolGroup, number> = { calculator: 0, simulate: 0, job: 0 };
+    const byGroup: Record<ToolGroup, number> = { calculator: 0, simulate: 0, job: 0, account: 0 };
     for (const t of tools) byGroup[toolGroup(t.name)] += 1;
     const descriptionLengths = tools.map((t) => (t.description ?? '').length);
     const byDomain: Record<string, number> = {};

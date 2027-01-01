@@ -104,8 +104,8 @@ function substrateFilling(w, h, er, t) {
   return (hammerstadJensen(w, h, er, t).erEff - 1) / (er - 1);
 }
 var COVER_THICKNESS = { chi: 1.005, beta: 1.115 };
-function capacitances(z4, eps) {
-  return { air: ETA_0 / (z4 * Math.sqrt(eps)), loaded: ETA_0 * Math.sqrt(eps) / z4 };
+function capacitances(z5, eps) {
+  return { air: ETA_0 / (z5 * Math.sqrt(eps)), loaded: ETA_0 * Math.sqrt(eps) / z5 };
 }
 function bareThicknessIncrement(w, h, er, t) {
   if (!(t > 0)) return { air: 0, loaded: 0 };
@@ -134,7 +134,7 @@ function embeddedMicrostrip(w, h, er, t, hc, erc, fit = COVER_THICKNESS) {
 }
 function wheelerThicknessFactor(w, b, t) {
   if (!(t > 0) || !(b > t) || !(w > 0)) return 1;
-  const z4 = (tt) => {
+  const z5 = (tt) => {
     const x = tt / b;
     let wEff = w / b;
     if (x > 0) {
@@ -145,7 +145,7 @@ function wheelerThicknessFactor(w, b, t) {
     const p = 8 / Math.PI * q;
     return Math.log(1 + 4 / Math.PI * q * (p + Math.sqrt(p * p + 6.27)));
   };
-  return z4(0) / z4(t);
+  return z5(0) / z5(t);
 }
 function centredStripNormC(w, b) {
   if (!(w > 0) || !(b > 0)) return 0;
@@ -5257,11 +5257,11 @@ var viaCalculator = {
 };
 
 // src/lib/calculators/pcb/stackup-builder.ts
-function solveWidth(z4, target, lo, hi) {
-  if (!(z4(lo) >= target) || !(z4(hi) <= target)) return NaN;
+function solveWidth(z5, target, lo, hi) {
+  if (!(z5(lo) >= target) || !(z5(hi) <= target)) return NaN;
   for (let i = 0; i < 200; i++) {
     const mid = 0.5 * (lo + hi);
-    if (z4(mid) > target) lo = mid;
+    if (z5(mid) > target) lo = mid;
     else hi = mid;
     if (hi - lo <= 1e-13 * hi) break;
   }
@@ -7970,8 +7970,8 @@ function calculateDipoleAntenna(inputs) {
   const inputImpedance_ohm = 73.1;
   const radiationResistance_ohm = 73.1;
   const z0 = 50;
-  const z4 = inputImpedance_ohm;
-  const gamma = Math.abs((z4 - z0) / (z4 + z0));
+  const z5 = inputImpedance_ohm;
+  const gamma = Math.abs((z5 - z0) / (z5 + z0));
   const feedpointVswr_50 = (1 + gamma) / (1 - gamma);
   return {
     values: {
@@ -8950,7 +8950,7 @@ var resistorColorCode = {
         { label: "Brown (1%)", values: { tolerance: 1 } },
         { label: "Red (2%)", values: { tolerance: 2 } }
       ],
-      options: Object.entries(TOLERANCES).map(([code, pct]) => ({ value: Number(code), label: `${COLOURS[Number(code)]} (±${pct}%)` }))
+      options: Object.entries(TOLERANCES).map(([code2, pct]) => ({ value: Number(code2), label: `${COLOURS[Number(code2)]} (±${pct}%)` }))
     }
   ],
   outputs: [
@@ -32118,14 +32118,14 @@ function pidStepResponse(K, L, tau) {
   const y = new Array(n + 1).fill(0);
   const uBefore = new Array(n + 1).fill(0);
   const uAfter = new Array(n + 1).fill(0);
-  let z4 = 0;
-  const control = (k, uDelayed) => kp * (1 - y[k] + z4 / ti - td * (K * uDelayed - y[k]) / tau);
+  let z5 = 0;
+  const control = (k, uDelayed) => kp * (1 - y[k] + z5 / ti - td * (K * uDelayed - y[k]) / tau);
   uAfter[0] = control(0, 0);
   for (let k = 0; k < n; k++) {
     const p = k - D >= 0 ? uAfter[k - D] : 0;
     const q = k + 1 - D > 0 ? uBefore[k + 1 - D] : 0;
     y[k + 1] = a * y[k] + K * ((1 - a) * p + (q - p) * c2);
-    z4 += h * (1 - y[k] + (1 - y[k + 1])) / 2;
+    z5 += h * (1 - y[k] + (1 - y[k + 1])) / 2;
     uBefore[k + 1] = control(k + 1, q);
     uAfter[k + 1] = control(k + 1, k + 1 - D >= 0 ? uAfter[k + 1 - D] : 0);
   }
@@ -32505,10 +32505,10 @@ var ntcThermistor = {
       temperature: (t, i) => i.R0 * Math.exp(i.beta * (1 / (t + 273.15) - 1 / (i.T0 + 273.15))),
       dividerVoltage: (v, i) => resistanceFromVoltage(v, i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return resistanceFromVoltage((Math.floor(code) + 0.5) / steps * (i.adcRef ?? 3.3), i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return resistanceFromVoltage((Math.floor(code2) + 0.5) / steps * (i.adcRef ?? 3.3), i);
       }
     },
     search: [1, 1e8],
@@ -32747,10 +32747,10 @@ var rtdTemperature = {
       temperature: (t, i) => i.r0 * (1 + i.alpha * t),
       dividerVoltage: (v, i) => resistanceFromVoltage2(v, i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return resistanceFromVoltage2((Math.floor(code) + 0.5) / steps * (i.adcRef ?? 3.3), i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return resistanceFromVoltage2((Math.floor(code2) + 0.5) / steps * (i.adcRef ?? 3.3), i);
       }
     },
     search: [1, 1e5],
@@ -33000,10 +33000,10 @@ var wheatstoneBridge = {
       vout: (v, i) => r3FromVout(v, i),
       amplifiedVoltage: (v, i) => r3FromVout(v / (i.frontGain ?? 6), i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return r3FromVout((Math.floor(code) + 0.5) / steps * (i.adcRef ?? 3.3) / (i.frontGain ?? 6), i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return r3FromVout((Math.floor(code2) + 0.5) / steps * (i.adcRef ?? 3.3) / (i.frontGain ?? 6), i);
       }
     },
     search: [1, 1e6],
@@ -33247,10 +33247,10 @@ var hallEffectSensor = {
       hallVoltage: (mv, i) => fieldFromHall(mv, i),
       amplifiedVoltage: (v, i) => fieldFromHall(v * 1e3 / (i.frontGain ?? 4e3), i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return fieldFromHall((Math.floor(code) + 0.5) / steps * (i.adcRef ?? 3.3) * 1e3 / (i.frontGain ?? 4e3), i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return fieldFromHall((Math.floor(code2) + 0.5) / steps * (i.adcRef ?? 3.3) * 1e3 / (i.frontGain ?? 4e3), i);
       }
     },
     search: [0.01, 1e4],
@@ -33500,10 +33500,10 @@ var strainGaugeBridge = {
       vout: (v, i) => strainFromVout(v, i),
       amplifiedVoltage: (v, i) => strainFromVout(v * 1e3 / (i.frontGain ?? 400), i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return strainFromVout((Math.floor(code) + 0.5) / steps * (i.adcRef ?? 3.3) * 1e3 / (i.frontGain ?? 400), i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return strainFromVout((Math.floor(code2) + 0.5) / steps * (i.adcRef ?? 3.3) * 1e3 / (i.frontGain ?? 400), i);
       }
     },
     resolution: "resolution",
@@ -33696,10 +33696,10 @@ var pt100Resistance = {
       resistance: (r, i) => temperatureFromResistance(r, i.r0),
       dividerVoltage: (v, i) => temperatureFromResistance(resistanceFromVoltage3(v, i), i.r0),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return temperatureFromResistance(resistanceFromVoltage3((Math.floor(code) + 0.5) / steps * (i.adcRef ?? 3.3), i), i.r0);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return temperatureFromResistance(resistanceFromVoltage3((Math.floor(code2) + 0.5) / steps * (i.adcRef ?? 3.3), i), i.r0);
       }
     },
     resolution: "resolution",
@@ -33884,10 +33884,10 @@ var thermocoupleVoltage = {
       voltage: (e, i) => i.coldJunctionTemp + e / seebeckOf(i.type),
       amplifiedVoltage: (v, i) => temperatureFromAmplified(v, i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return temperatureFromAmplified((Math.floor(code) + 0.5) / steps * (i.adcRef ?? 3.3), i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return temperatureFromAmplified((Math.floor(code2) + 0.5) / steps * (i.adcRef ?? 3.3), i);
       }
     },
     resolution: "resolution",
@@ -34057,10 +34057,10 @@ var loadCellAmplifier = {
       bridgeOutputMv: (mv, i) => loadFromMv(mv, i),
       amplifiedVoltage: (v, i) => loadFromMv(v * 1e3 / i.gain, i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return loadFromMv((Math.floor(code) + 0.5) / steps * (i.adcRef ?? 5) * 1e3 / i.gain, i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return loadFromMv((Math.floor(code2) + 0.5) / steps * (i.adcRef ?? 5) * 1e3 / i.gain, i);
       }
     },
     search: [0, 1e4],
@@ -34412,10 +34412,10 @@ var currentShunt = {
       shuntVoltage: (mv, i) => currentFromMv(mv, i),
       amplifiedVoltage: (v, i) => currentFromMv(v * 1e3 / i.amplifierGain, i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return currentFromMv((Math.floor(code) + 0.5) / steps * i.adcVoltage * 1e3 / i.amplifierGain, i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return currentFromMv((Math.floor(code2) + 0.5) / steps * i.adcVoltage * 1e3 / i.amplifierGain, i);
       }
     },
     search: [0, 1e3],
@@ -34575,10 +34575,10 @@ var accelerometerSensitivity = {
       outputVoltage: (v, i) => accelerationFrom(v, 1, i),
       amplifiedVoltage: (v, i) => accelerationFrom(v, i.frontGain ?? 1, i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return accelerationFrom((Math.floor(code) + 0.5) / steps * i.supplyVoltage, i.frontGain ?? 1, i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return accelerationFrom((Math.floor(code2) + 0.5) / steps * i.supplyVoltage, i.frontGain ?? 1, i);
       }
     },
     search: [-100, 100],
@@ -34742,10 +34742,10 @@ var pressureBridgeOutput = {
       bridgeOutputMv: (mv, i) => pressureFromMv(mv, i),
       amplifiedVoltage: (v, i) => pressureFromMv(v * 1e3 / (i.frontGain ?? 60), i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return pressureFromMv((Math.floor(code) + 0.5) / steps * (i.adcRef ?? 3.3) * 1e3 / (i.frontGain ?? 60), i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return pressureFromMv((Math.floor(code2) + 0.5) / steps * (i.adcRef ?? 3.3) * 1e3 / (i.frontGain ?? 60), i);
       }
     },
     search: [0, 1e5],
@@ -35235,10 +35235,10 @@ var lvdtSensitivity = {
       outputVoltage: (mv, i) => displacementFromMv(mv, i),
       amplifiedVoltage: (v, i) => displacementFromMv(v * 1e3 / (i.frontGain ?? 1.5), i),
       // The middle of the code's step.
-      adcCode: (code, i) => {
+      adcCode: (code2, i) => {
         const steps = 2 ** Math.round(i.adcBits ?? 12);
-        if (!(code >= 0 && code <= steps - 1)) return NaN;
-        return displacementFromMv((Math.floor(code) + 0.5) / steps * (i.adcRef ?? 3.3) * 1e3 / (i.frontGain ?? 1.5), i);
+        if (!(code2 >= 0 && code2 <= steps - 1)) return NaN;
+        return displacementFromMv((Math.floor(code2) + 0.5) / steps * (i.adcRef ?? 3.3) * 1e3 / (i.frontGain ?? 1.5), i);
       }
     },
     search: [0, 1e3],
@@ -36010,8 +36010,8 @@ var awgWire = {
 
 // src/lib/calculators/unit-conversion/capacitor-code.ts
 function calculateCapacitorCode(inputs) {
-  const { code } = inputs;
-  const codeInt = Math.round(code);
+  const { code: code2 } = inputs;
+  const codeInt = Math.round(code2);
   if (codeInt < 100 || codeInt > 999) {
     return {
       values: { picofarads: 0, nanofarads: 0, microfarads: 0 },
@@ -45282,8 +45282,8 @@ function roomModeList(i, schroeder) {
   const hz = (nL, nW, nH) => {
     const x = nL / L;
     const y = nW / W;
-    const z4 = nH / H;
-    return c2 / 2 * Math.sqrt(x * x + y * y + z4 * z4);
+    const z5 = nH / H;
+    return c2 / 2 * Math.sqrt(x * x + y * y + z5 * z5);
   };
   modes: for (let nL = 0; ; nL++) {
     if (!(hz(nL, 0, 0) <= top)) break;
@@ -56909,7 +56909,7 @@ function getCalculatorsByCategory(category) {
 // ../rftools-mcp/package.json
 var package_default = {
   name: "rftools-mcp",
-  version: "2.23.0",
+  version: "2.24.0",
   mcpName: "io.github.rftools-io/rftools",
   type: "module",
   description: "MCP server for rftools.io — 259 RF & electronics calculators for AI agents via the MCP",
@@ -56969,10 +56969,19 @@ var package_default = {
   }
 };
 
+// ../rftools-mcp/src/account.ts
+var import_node_fs = require("node:fs");
+var import_node_crypto = require("node:crypto");
+var import_node_os = require("node:os");
+var import_node_path = __toESM(require("node:path"), 1);
+var import_zod = require("zod");
+
 // ../rftools-mcp/src/api.ts
 var ApiError = class extends Error {
   constructor(status, kind, detail, retryAfter) {
     super(renderDetail(detail) || `API ${status}`);
+    /** The refused key came from a sign-in, not from RFTOOLS_API_KEY. */
+    this.savedKey = false;
     this.name = "ApiError";
     this.status = status;
     this.kind = kind;
@@ -57022,14 +57031,18 @@ function describeApiError(err) {
   switch (err.kind) {
     case "auth":
       if (err.status === 0) return detail;
-      return "The service did not accept the API key. This server reads RFTOOLS_API_KEY once, when it starts: after changing the key, restart the server (or the app that runs it)." + (detail ? `
+      if (err.savedKey) {
+        return "The sign-in saved on this computer no longer works. Call connect_account to sign in again, or disconnect_account to go on without an account." + (detail ? `
+Service said: ${detail}` : "");
+      }
+      return "The service did not accept the API key. This server reads RFTOOLS_API_KEY once, when it starts: after changing the key, restart the server (or the app that runs it). Or remove the variable, restart, and call connect_account to sign in without one." + (detail ? `
 Service said: ${detail}` : "");
     case "quota":
       return (
         // No plan's numbers here: they are configuration on the service, and a
         // typed copy goes stale (openspec free-allowance, D10). The service's own
         // message, below, names this account's calls and when they reset.
-        "This account's API calls are used. See https://rftools.io/pricing/ for each plan's calls. Usage: https://rftools.io/dashboard." + (detail ? `
+        "This account's API calls are used. See https://rftools.io/pricing/ for each plan's calls. Usage: https://rftools.io/dashboard." + (err.savedKey ? " To go on without the account, on the free lane, call disconnect_account." : "") + (detail ? `
 Service said: ${detail}` : "")
       );
     case "rate_limited":
@@ -57073,9 +57086,9 @@ ${errorMessage}` : sentence;
   if (errorKind) return errorMessage ? `${errorKind}: ${errorMessage}` : `The job failed (${errorKind}).`;
   return errorMessage ?? "The job failed without a message.";
 }
-var UPLOAD_NEEDS_KEY = "Uploading a file needs an API key; set RFTOOLS_API_KEY.";
+var UPLOAD_NEEDS_KEY = "Uploading a file needs an rftools.io account; a free one is enough. Call connect_account to sign in.";
 var API_KEY_PLACEHOLDERS = ["rfc_your_key_here", "rfc_live_xxx"];
-var UNUSABLE_KEY = "RFTOOLS_API_KEY does not hold an rftools.io API key: it is a placeholder, or not in the form of a key (rfc_ followed by letters, digits, - and _). Nothing was sent. Create a key at https://rftools.io/dashboard/?newKey=1 (no paid plan needed), set it, and restart this server (or the app that runs it). Or remove the variable: jobs that take no file then run on the free lane.";
+var UNUSABLE_KEY = "RFTOOLS_API_KEY does not hold an rftools.io API key: it is a placeholder, or not in the form of a key (rfc_ followed by letters, digits, - and _). Nothing was sent. Create a key at https://rftools.io/dashboard/?newKey=1 (no paid plan needed), set it, and restart this server (or the app that runs it). Or remove the variable and restart: connect_account then signs in with nothing to paste, and without an account a job that takes no file runs on the free lane.";
 function couldBeKey(key) {
   return /^rfc_[A-Za-z0-9_-]+$/.test(key) && !API_KEY_PLACEHOLDERS.includes(key);
 }
@@ -57084,10 +57097,19 @@ var DEFAULT_BASE = "https://rftools.io/api/py";
 var RftoolsApi = class {
   constructor(opts = {}) {
     this.baseUrl = opts.baseUrl ?? process.env.RFTOOLS_API_BASE ?? DEFAULT_BASE;
-    this.apiKey = (opts.apiKey ?? process.env.RFTOOLS_API_KEY ?? "").trim();
+    this.configuredKey = (opts.apiKey ?? process.env.RFTOOLS_API_KEY ?? "").trim();
+    this.account = opts.account;
     this.doFetch = opts.fetchImpl ?? ((input, init) => fetch(input, init));
   }
-  /** True when a key is configured; false means the free lane. */
+  /** The key for a request made now: the configured one, else the sign-in's. */
+  get apiKey() {
+    return this.configuredKey || this.account?.key() || "";
+  }
+  /** Call before choosing a lane: a sign-in just approved may be seconds from its key. */
+  async ready() {
+    if (!this.configuredKey) await this.account?.settle();
+  }
+  /** True when there is a key to send; false means the free lane. */
   get hasKey() {
     return Boolean(this.apiKey);
   }
@@ -57100,29 +57122,34 @@ var RftoolsApi = class {
   }
   headers(extra = {}) {
     const headers = { ...extra, "User-Agent": USER_AGENT };
-    return this.apiKey ? { ...headers, Authorization: `Bearer ${this.apiKey}` } : headers;
+    const key = this.apiKey;
+    return key ? { ...headers, Authorization: `Bearer ${key}` } : headers;
   }
-  async request(path2, init) {
+  async request(path3, init) {
     this.requireUsableKey();
     let res;
     try {
-      res = await this.doFetch(`${this.baseUrl}${path2}`, init);
+      res = await this.doFetch(`${this.baseUrl}${path3}`, init);
     } catch (err) {
       throw new ApiError(0, "transient", err instanceof Error ? err.message : String(err));
     }
-    if (!res.ok) throw await errorFromResponse(res);
+    if (!res.ok) {
+      const err = await errorFromResponse(res);
+      err.savedKey = !this.configuredKey && this.hasKey;
+      throw err;
+    }
     if (res.status === 204) return null;
     return await res.json();
   }
-  async post(path2, body) {
-    return this.request(path2, {
+  async post(path3, body) {
+    return this.request(path3, {
       method: "POST",
       headers: this.headers({ "Content-Type": "application/json" }),
       body: JSON.stringify(body)
     });
   }
-  async get(path2) {
-    return this.request(path2, { method: "GET", headers: this.headers() });
+  async get(path3) {
+    return this.request(path3, { method: "GET", headers: this.headers() });
   }
   async submitJob(jobType, params, inputFileKeys = []) {
     return await this.post("/v1/jobs", { jobType, params, inputFileKeys });
@@ -57199,8 +57226,344 @@ async function errorFromResponse(res) {
   return new ApiError(res.status, kindForStatus(res.status), detail, retryAfter);
 }
 
+// ../rftools-mcp/src/tool-copy.ts
+var DESCRIPTION_MAX_CHARS = 1700;
+var LISTING_BUDGET_BYTES = 12e4;
+var TOOL_NAME_MAX_CHARS = 64;
+var PART_LABELS = { inputs: "Inputs:", example: "Example:", returns: "Returns:" };
+function composeDescription(copy) {
+  const question = copy.question.trim();
+  if (/[\r\n]/.test(question)) throw new Error(`a question must be one line: ${question}`);
+  const example = typeof copy.example === "string" ? copy.example : JSON.stringify(copy.example);
+  const lines = [
+    question,
+    `${PART_LABELS.inputs} ${copy.inputs.trim()}`,
+    `${PART_LABELS.example} ${example}`,
+    `${PART_LABELS.returns} ${copy.returns.trim()}`
+  ];
+  if (copy.notes?.trim()) lines.push(copy.notes.trim());
+  return lines.join("\n");
+}
+function questionOf(description) {
+  return description.split("\n", 1)[0].trim();
+}
+var READS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false
+};
+var SPENDS_ALLOWANCE = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: false,
+  openWorldHint: false
+};
+var CONNECTS_ACCOUNT = {
+  readOnlyHint: false,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false
+};
+var DISCONNECTS_ACCOUNT = {
+  readOnlyHint: false,
+  destructiveHint: true,
+  idempotentHint: true,
+  openWorldHint: false
+};
+function annotate(title, behaviour) {
+  return { title, ...behaviour };
+}
+
+// ../rftools-mcp/src/account.ts
+var CLIENT_ID = "rftools-mcp";
+var GRANT_TYPE = "urn:ietf:params:oauth:grant-type:device_code";
+var DASHBOARD = "https://rftools.io/dashboard";
+var REQUEST_TIMEOUT_MS = 15e3;
+function credentialsPath(env = process.env) {
+  const root = process.platform === "win32" ? env.APPDATA || import_node_path.default.join((0, import_node_os.homedir)(), "AppData", "Roaming") : env.XDG_CONFIG_HOME || import_node_path.default.join((0, import_node_os.homedir)(), ".config");
+  return import_node_path.default.join(root, "rftools", "credentials.json");
+}
+function readSaved(env) {
+  try {
+    const record = JSON.parse((0, import_node_fs.readFileSync)(credentialsPath(env), "utf8"));
+    const key = typeof record?.api_key === "string" ? record.api_key.trim() : "";
+    return couldBeKey(key) ? { ...record, api_key: key } : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function readSavedKey(env = process.env) {
+  return readSaved(env)?.api_key ?? "";
+}
+function saveKey(record, env = process.env) {
+  const file = credentialsPath(env);
+  const dir = import_node_path.default.dirname(file);
+  (0, import_node_fs.mkdirSync)(dir, { recursive: true });
+  if (process.platform !== "win32") (0, import_node_fs.chmodSync)(dir, 448);
+  const body = {
+    api_key: record.api_key,
+    key_id: record.key_id ?? null,
+    label: record.label ?? null,
+    client: record.client ?? null,
+    saved_at: (/* @__PURE__ */ new Date()).toISOString().replace(/\.\d+Z$/, "+00:00")
+  };
+  const temporary = import_node_path.default.join(dir, `.credentials-${(0, import_node_crypto.randomBytes)(6).toString("hex")}.json`);
+  try {
+    (0, import_node_fs.writeFileSync)(temporary, `${JSON.stringify(body, null, 2)}
+`, { mode: 384, flag: "wx" });
+    (0, import_node_fs.renameSync)(temporary, file);
+  } catch (err) {
+    (0, import_node_fs.rmSync)(temporary, { force: true });
+    throw err;
+  }
+}
+var say = (text3, isError = false) => ({
+  content: [{ type: "text", text: text3 }],
+  ...isError ? { isError } : {}
+});
+var str = (v) => typeof v === "string" ? v : "";
+var PLAN_NAMES = { free: "Free", pro: "Pro", api: "API" };
+var ENV_KEY_SET = "RFTOOLS_API_KEY is set for this server, and it is used instead of a sign-in. To sign in, remove it from the server's settings and restart the server.";
+var EXPIRED = `The code ran out before it was approved. If the page said the account holds as many keys as its plan allows, revoke one at ${DASHBOARD} first. Call connect_account again for a new code.`;
+var Account = class {
+  constructor(opts = {}) {
+    this.env = opts.env ?? process.env;
+    this.baseUrl = opts.baseUrl ?? this.env.RFTOOLS_API_BASE ?? DEFAULT_BASE;
+    this.doFetch = opts.fetchImpl ?? ((input, init) => fetch(input, init));
+    this.now = opts.now ?? (() => Date.now());
+    this.schedule = opts.schedule ?? ((fn, ms) => {
+      setTimeout(() => void fn(), ms).unref();
+    });
+    this.environmentKeySet = Boolean(this.env.RFTOOLS_API_KEY?.trim());
+  }
+  /** The signed-in key, read now: a sign-in from another window counts at once. */
+  key() {
+    if (!this.isRftools()) return "";
+    return this.unsaved?.key ?? readSavedKey(this.env);
+  }
+  /** Wait for the poll already scheduled, so a run right after approval has its key. */
+  async settle() {
+    await this.grant?.nextPoll;
+  }
+  async connect() {
+    if (this.environmentKeySet) return say(ENV_KEY_SET);
+    if (!this.isRftools()) {
+      return say("RFTOOLS_API_BASE points this server at another address, and signing in works with rftools.io only.");
+    }
+    await this.settle();
+    if (this.ended) {
+      const text3 = this.ended;
+      this.ended = void 0;
+      return say(text3);
+    }
+    if (this.grant) return say(this.waitingText(this.grant));
+    this.starting ??= this.checkOrStart().finally(() => {
+      this.starting = void 0;
+    });
+    return this.starting;
+  }
+  disconnect() {
+    const label = readSaved(this.env)?.label;
+    const file = credentialsPath(this.env);
+    const had = (0, import_node_fs.existsSync)(file) || Boolean(this.unsaved);
+    this.grant = void 0;
+    this.ended = void 0;
+    this.unsaved = void 0;
+    try {
+      (0, import_node_fs.rmSync)(file, { force: true });
+    } catch (err) {
+      return say(`The saved key could not be deleted (${code(err)}). Delete this file to disconnect: ${file}`, true);
+    }
+    const parts = had ? [
+      "Disconnected. The saved key is deleted from this computer, for the rftools Python SDK too.",
+      `The key itself works until you revoke it: ${DASHBOARD}${label ? `, where it is listed as "${label}"` : ""}.`
+    ] : ["No account is connected through a sign-in on this computer, so nothing was deleted."];
+    if (this.environmentKeySet) {
+      parts.push("RFTOOLS_API_KEY is still used: remove it from the server's settings and restart the server to stop that.");
+    }
+    return say(parts.join(" "));
+  }
+  // ── Inside ─────────────────────────────────────────────────────────────────
+  isRftools() {
+    try {
+      return new URL(this.baseUrl).origin === new URL(DEFAULT_BASE).origin;
+    } catch {
+      return false;
+    }
+  }
+  /** One request; null when the service could not be reached. */
+  async send(pathname, init) {
+    try {
+      const res = await this.doFetch(`${this.baseUrl}${pathname}`, {
+        ...init,
+        headers: { ...init.headers, "User-Agent": USER_AGENT },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      });
+      const body = await res.json().catch(() => null);
+      return { status: res.status, body: body && typeof body === "object" ? body : {} };
+    } catch {
+      return null;
+    }
+  }
+  post(pathname, body) {
+    return this.send(pathname, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+  }
+  /** Report the key already here when it works; each sign-in would make another. */
+  async checkOrStart() {
+    const key = this.key();
+    if (key) {
+      const usage = await this.send("/v1/usage", { method: "GET", headers: { Authorization: `Bearer ${key}` } });
+      if (usage?.status !== 401) return say(this.connectedText(usage));
+    }
+    return this.start();
+  }
+  async start() {
+    const reply = await this.post("/v1/oauth/device/code", { client_id: CLIENT_ID });
+    const b = reply?.body ?? {};
+    const deviceCode = str(b.device_code);
+    const userCode = str(b.user_code);
+    const link = str(b.verification_uri_complete) || str(b.verification_uri);
+    if (reply?.status !== 200 || !deviceCode || !userCode || !link) {
+      const why = str(b.error_description) || str(b.detail) || (reply ? `HTTP ${reply.status}` : "it did not answer");
+      return say(`rftools.io could not start a sign-in: ${why}. Try again shortly.`, true);
+    }
+    const grant = {
+      deviceCode,
+      userCode,
+      link,
+      expiresAt: this.now() + (Number(b.expires_in) || 600) * 1e3,
+      intervalMs: (Number(b.interval) || 5) * 1e3,
+      nextPoll: Promise.resolve()
+    };
+    this.grant = grant;
+    this.scheduleNext(grant);
+    return say(
+      `To connect an rftools.io account, open this link:
+${link}
+Code: ${userCode}, valid for ${minutes(grant.expiresAt - this.now())}.
+Sign in there, check that the code is the same, and approve it. Approve only a code you asked for. Then say so here.`
+    );
+  }
+  scheduleNext(grant) {
+    grant.nextPoll = new Promise((resolve) => {
+      this.schedule(async () => {
+        await this.poll(grant);
+        resolve();
+      }, grant.intervalMs);
+    });
+  }
+  async poll(grant) {
+    if (this.grant !== grant) return;
+    if (this.now() >= grant.expiresAt) return this.end(EXPIRED);
+    const reply = await this.post("/v1/oauth/device/token", {
+      grant_type: GRANT_TYPE,
+      device_code: grant.deviceCode,
+      client_id: CLIENT_ID
+    });
+    if (this.grant !== grant) return;
+    const body = reply?.body ?? {};
+    if (reply?.status === 200 && couldBeKey(str(body.access_token))) return this.accept(body);
+    switch (body.error) {
+      case "access_denied":
+        return this.end(`${str(body.error_description) || "The code was denied on rftools.io."} No account is connected, and runs without one still work.`);
+      case "expired_token":
+        return this.end(EXPIRED);
+      case "slow_down":
+        grant.intervalMs = Number(body.interval) > 0 ? Number(body.interval) * 1e3 : grant.intervalMs + 5e3;
+        break;
+      case "invalid_grant":
+      case "invalid_request":
+      case "unsupported_grant_type":
+        return this.end("rftools.io refused this sign-in. No account is connected. Call connect_account again for a new code.");
+      default:
+    }
+    this.scheduleNext(grant);
+  }
+  end(text3) {
+    this.grant = void 0;
+    this.ended = text3;
+  }
+  accept(body) {
+    const key = str(body.access_token);
+    this.grant = void 0;
+    this.unsaved = void 0;
+    try {
+      saveKey({
+        api_key: key,
+        key_id: str(body.key_id) || void 0,
+        label: str(body.label) || void 0,
+        client: str(body.client) || CLIENT_ID
+      }, this.env);
+    } catch (err) {
+      this.unsaved = { key, why: code(err) };
+    }
+  }
+  waitingText(grant) {
+    const left = grant.expiresAt - this.now();
+    return `Still waiting for approval. The same link works for ${minutes(left, "more ")}:
+${grant.link}
+Code: ${grant.userCode}`;
+  }
+  connectedText(usage) {
+    const { tier, allowance, remaining } = usage?.body ?? {};
+    const known = usage?.status === 200 && typeof allowance === "number" && typeof remaining === "number";
+    const n = (v) => Number(v).toLocaleString("en-US");
+    const cost = tier === "free" ? " Each simulation uses one; disconnected, one that takes no file uses none." : "";
+    const head = known ? `Connected to rftools.io on the ${PLAN_NAMES[str(tier)] ?? str(tier)} plan: ${n(allowance)} API calls a month, ${n(remaining)} left.${cost}` : "An account is connected, but its plan could not be checked just now. Runs use it.";
+    const where = this.unsaved ? `The key could not be saved on this computer (${this.unsaved.why}: ${credentialsPath(this.env)}), so it works until this server stops.` : "The key is saved on this computer, and the rftools Python SDK uses it too.";
+    return `${head} ${where}`;
+  }
+};
+function minutes(ms, more = "") {
+  const m = Math.max(1, Math.round(ms / 6e4));
+  return `${m} ${more}minute${m === 1 ? "" : "s"}`;
+}
+function code(err) {
+  return err?.code ?? "unknown error";
+}
+function registerAccountTools(server, account) {
+  server.registerTool(
+    "connect_account",
+    {
+      title: "Connect Account",
+      description: composeDescription({
+        question: "Sign in to rftools.io, so that simulations run on your plan.",
+        inputs: "none.",
+        example: {},
+        returns: "A link and a short code to show the user, who approves it in a browser; nothing is pasted or restarted. Call again once they have: the plan and the calls left, or the same code while it waits.",
+        notes: "Call only when the user asks to sign in, or agrees to after a refusal. The key is never shown."
+      }),
+      inputSchema: import_zod.z.object({}),
+      annotations: annotate("Connect Account", CONNECTS_ACCOUNT)
+    },
+    async () => await account.connect()
+  );
+  server.registerTool(
+    "disconnect_account",
+    {
+      title: "Disconnect Account",
+      description: composeDescription({
+        question: "Sign out of rftools.io on this computer.",
+        inputs: "none.",
+        example: {},
+        returns: "Confirmation that the saved key is deleted here, and where to revoke it.",
+        notes: "Call only when the user asks. It signs the rftools Python SDK out too."
+      }),
+      inputSchema: import_zod.z.object({}),
+      annotations: annotate("Disconnect Account", DISCONNECTS_ACCOUNT)
+    },
+    async () => account.disconnect()
+  );
+  return ["connect_account", "disconnect_account"];
+}
+
 // ../rftools-mcp/src/calculator-tools.ts
-var import_zod = require("zod");
+var import_zod2 = require("zod");
 
 // src/lib/calculators/types.ts
 var CATEGORIES = {
@@ -57570,7 +57933,7 @@ var CalculatorIndex = class {
 };
 
 // ../rftools-mcp/src/solve.ts
-var SOLVE_NEEDS_KEY = "solve_calculation calls the metered POST /calculate/solve endpoint, which needs an API key — the same one POST /calculate itself requires. Unlike run_calculation, this does not run locally or for free. Set RFTOOLS_API_KEY. A free key: https://rftools.io/dashboard";
+var SOLVE_NEEDS_KEY = "solve_calculation runs on rftools.io, not locally, and needs an account: each solve is one of its monthly API calls. Call connect_account to sign in; a free account is enough.";
 function buildSolveBody(args) {
   const body = {
     slug: args.slug,
@@ -57587,6 +57950,7 @@ function solveErrorText(err) {
   return err instanceof Error ? err.message : String(err);
 }
 async function handleSolve(api, args) {
+  await api.ready();
   if (!api.hasKey) {
     return { content: [{ type: "text", text: SOLVE_NEEDS_KEY }], isError: true };
   }
@@ -57597,43 +57961,6 @@ async function handleSolve(api, args) {
     return { content: [{ type: "text", text: solveErrorText(err) }], isError: true };
   }
   return { content: [{ type: "text", text: JSON.stringify(response, null, 2) }] };
-}
-
-// ../rftools-mcp/src/tool-copy.ts
-var DESCRIPTION_MAX_CHARS = 1700;
-var LISTING_BUDGET_BYTES = 12e4;
-var TOOL_NAME_MAX_CHARS = 64;
-var PART_LABELS = { inputs: "Inputs:", example: "Example:", returns: "Returns:" };
-function composeDescription(copy) {
-  const question = copy.question.trim();
-  if (/[\r\n]/.test(question)) throw new Error(`a question must be one line: ${question}`);
-  const example = typeof copy.example === "string" ? copy.example : JSON.stringify(copy.example);
-  const lines = [
-    question,
-    `${PART_LABELS.inputs} ${copy.inputs.trim()}`,
-    `${PART_LABELS.example} ${example}`,
-    `${PART_LABELS.returns} ${copy.returns.trim()}`
-  ];
-  if (copy.notes?.trim()) lines.push(copy.notes.trim());
-  return lines.join("\n");
-}
-function questionOf(description) {
-  return description.split("\n", 1)[0].trim();
-}
-var READS = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: false
-};
-var SPENDS_ALLOWANCE = {
-  readOnlyHint: false,
-  destructiveHint: false,
-  idempotentHint: false,
-  openWorldHint: false
-};
-function annotate(title, behaviour) {
-  return { title, ...behaviour };
 }
 
 // ../rftools-mcp/src/calculator-tools.ts
@@ -57771,7 +58098,7 @@ var CALCULATOR_TOOL_NAMES = [
 function registerCalculatorTools(server, opts) {
   const total = getAllCalculators().length;
   const categories = VALID_CATEGORIES.join(", ");
-  const slugField = import_zod.z.string().describe('Calculator identifier, its slug (e.g. "microstrip-impedance")');
+  const slugField = import_zod2.z.string().describe('Calculator identifier, its slug (e.g. "microstrip-impedance")');
   server.registerTool(
     "list_calculators",
     {
@@ -57785,8 +58112,8 @@ function registerCalculatorTools(server, opts) {
         example: { category: "pcb" },
         returns: `A JSON array with each calculator's slug, title, category and description. search_calculators finds one by words instead of listing all ${total}.`
       }),
-      inputSchema: import_zod.z.object({
-        category: import_zod.z.string().optional().describe(`Calculator category to filter by: ${categories}`)
+      inputSchema: import_zod2.z.object({
+        category: import_zod2.z.string().optional().describe(`Calculator category to filter by: ${categories}`)
       }),
       annotations: annotate("List Calculators", READS)
     },
@@ -57808,10 +58135,10 @@ function registerCalculatorTools(server, opts) {
         example: { query: "trace impedance on FR4 microstrip", limit: 5 },
         returns: "The matches, highest score first, each with slug, title, category, a one-line description, the page URL and its score, plus how many calculators matched in all. A search that matches nothing is reported as an error saying so, not as an empty list. Pass a slug to get_calculator_schema or run_calculation."
       }),
-      inputSchema: import_zod.z.object({
-        query: import_zod.z.string().min(1).describe('What to look for, in words (e.g. "trace impedance on FR4 microstrip")'),
-        category: import_zod.z.string().optional().describe(`Only calculators in this category: ${categories}`),
-        limit: import_zod.z.number().int().min(1).max(MAX_LIMIT).optional().describe(`How many results to return, 1 to ${MAX_LIMIT} (default ${DEFAULT_LIMIT})`)
+      inputSchema: import_zod2.z.object({
+        query: import_zod2.z.string().min(1).describe('What to look for, in words (e.g. "trace impedance on FR4 microstrip")'),
+        category: import_zod2.z.string().optional().describe(`Only calculators in this category: ${categories}`),
+        limit: import_zod2.z.number().int().min(1).max(MAX_LIMIT).optional().describe(`How many results to return, 1 to ${MAX_LIMIT} (default ${DEFAULT_LIMIT})`)
       }),
       annotations: annotate("Search Calculators", READS)
     },
@@ -57838,7 +58165,7 @@ function registerCalculatorTools(server, opts) {
         example: { slug: "microstrip-impedance" },
         returns: "The calculator's slug, title, category and description; its inputs (key, label, unit, defaultValue, min, max, tooltip); its outputs (key, label, unit, tooltip); the formula and keywords. get_calculator_schema returns the same inputs as a JSON Schema."
       }),
-      inputSchema: import_zod.z.object({ slug: slugField }),
+      inputSchema: import_zod2.z.object({ slug: slugField }),
       annotations: annotate("Get Calculator Info", READS)
     },
     async ({ slug }) => {
@@ -57874,7 +58201,7 @@ function registerCalculatorTools(server, opts) {
         example: { slug: "microstrip-impedance" },
         returns: "inputSchema, a JSON Schema 2020-12 object whose properties are the input keys, each a number with its unit (x-unit), minimum, maximum, default and description; outputs (key, label, unit); formula (primary text, LaTeX where there is one, and the reference it comes from); and url."
       }),
-      inputSchema: import_zod.z.object({ slug: slugField }),
+      inputSchema: import_zod2.z.object({ slug: slugField }),
       annotations: annotate("Get Calculator Schema", READS)
     },
     async ({ slug }) => {
@@ -57896,9 +58223,9 @@ function registerCalculatorTools(server, opts) {
         },
         returns: "slug; results, one per output with key, label, value and unit; webUrl; defaultedInputs; warnings and errors when there are any; and provenance: the formula source, assumptions, whether the inputs lie in the range the calculator is stated for, the inputs used and the engine version."
       }),
-      inputSchema: import_zod.z.object({
+      inputSchema: import_zod2.z.object({
         slug: slugField,
-        inputs: import_zod.z.record(import_zod.z.string(), import_zod.z.number()).describe('Input values keyed by input name (e.g. {"traceWidth": 1.2, "substrateHeight": 1.6})')
+        inputs: import_zod2.z.record(import_zod2.z.string(), import_zod2.z.number()).describe('Input values keyed by input name (e.g. {"traceWidth": 1.2, "substrateHeight": 1.6})')
       }),
       annotations: annotate("Run Calculation", READS)
     },
@@ -57949,22 +58276,22 @@ function registerCalculatorTools(server, opts) {
           target: { output: "impedance", value: 50 }
         },
         returns: "The solved value (rounded to the grid when one is given, with the unrounded value), reached, which is false when no value in the range meets the target and the nearest value found is returned instead, the number of evaluations, warnings, and the full calculator result at that value with its provenance.",
-        notes: "Runs on rftools.io, not locally: it needs RFTOOLS_API_KEY and spends one metered call from the account's monthly allowance, like POST /calculate."
+        notes: "Runs on rftools.io, not locally: it needs an account (connect_account) and spends one metered call from the account's monthly allowance, like POST /calculate."
       }),
-      inputSchema: import_zod.z.object({
+      inputSchema: import_zod2.z.object({
         slug: slugField,
-        inputs: import_zod.z.record(import_zod.z.string(), import_zod.z.number()).describe(
+        inputs: import_zod2.z.record(import_zod2.z.string(), import_zod2.z.number()).describe(
           `The calculator's other inputs, keyed by input name (the input named by solveFor is not one of these — e.g. {"substrateHeight": 1.6, "dielectricConstant": 4.2, "copperThickness": 35})`
         ),
-        solveFor: import_zod.z.string().describe('Which declared numeric input to solve for (e.g. "traceWidth")'),
-        target: import_zod.z.object({
-          output: import_zod.z.string().describe('The output key to bring to a value (e.g. "impedance")'),
-          value: import_zod.z.number().describe("The value that output should equal")
+        solveFor: import_zod2.z.string().describe('Which declared numeric input to solve for (e.g. "traceWidth")'),
+        target: import_zod2.z.object({
+          output: import_zod2.z.string().describe('The output key to bring to a value (e.g. "impedance")'),
+          value: import_zod2.z.number().describe("The value that output should equal")
         }).describe("What to solve for"),
-        grid: import_zod.z.number().positive().optional().describe(
+        grid: import_zod2.z.number().positive().optional().describe(
           "Round the solved value to the nearest multiple of this manufacturing grid, e.g. 0.001 (mm). Omit for the unrounded solution."
         ),
-        range: import_zod.z.tuple([import_zod.z.number(), import_zod.z.number()]).optional().describe(
+        range: import_zod2.z.tuple([import_zod2.z.number(), import_zod2.z.number()]).optional().describe(
           "[low, high], narrowing the search inside solveFor's stated bound. Required when get_calculator_schema shows no minimum or maximum for solveFor."
         )
       }),
@@ -61414,6 +61741,7 @@ var import_inMemory = require("@modelcontextprotocol/sdk/inMemory.js");
 function toolGroup(name) {
   if (name.startsWith("simulate_")) return "simulate";
   if (name.includes("calculat")) return "calculator";
+  if (name.endsWith("_account")) return "account";
   return "job";
 }
 function utf8Bytes(text3) {
@@ -61444,7 +61772,7 @@ async function buildManifest(server, info) {
       (cursor) => client.listResourceTemplates(cursor ? { cursor } : {}),
       "resourceTemplates"
     );
-    const byGroup = { calculator: 0, simulate: 0, job: 0 };
+    const byGroup = { calculator: 0, simulate: 0, job: 0, account: 0 };
     for (const t of tools) byGroup[toolGroup(t.name)] += 1;
     const descriptionLengths = tools.map((t) => (t.description ?? "").length);
     const byDomain = {};
@@ -61932,15 +62260,15 @@ function generate3DigitCodes() {
   for (const base of e24Values) {
     for (let mult = 0; mult <= 6; mult++) {
       const resistance = base * Math.pow(10, mult);
-      const code = `${base}${mult}`;
-      codes.push({ code, resistance, tolerancePercent: 5, format: "3-digit" });
+      const code2 = `${base}${mult}`;
+      codes.push({ code: code2, resistance, tolerancePercent: 5, format: "3-digit" });
     }
   }
   for (const base of [1, 1.5, 2.2, 3.3, 4.7, 6.8]) {
     const wholePart = Math.floor(base);
     const decimalPart = Math.round((base - wholePart) * 10);
-    const code = decimalPart === 0 ? `${wholePart}R0` : `${wholePart}R${decimalPart}`;
-    codes.push({ code, resistance: base, tolerancePercent: 5, format: "3-digit" });
+    const code2 = decimalPart === 0 ? `${wholePart}R0` : `${wholePart}R${decimalPart}`;
+    codes.push({ code: code2, resistance: base, tolerancePercent: 5, format: "3-digit" });
   }
   return codes;
 }
@@ -61949,20 +62277,20 @@ function generate4DigitCodes() {
   for (const base of E96_VALUES) {
     for (let mult = 0; mult <= 5; mult++) {
       const resistance = base * Math.pow(10, mult - 2);
-      const code = `${base}${mult}`;
-      codes.push({ code, resistance, tolerancePercent: 1, format: "4-digit" });
+      const code2 = `${base}${mult}`;
+      codes.push({ code: code2, resistance, tolerancePercent: 1, format: "4-digit" });
     }
   }
   const subOhmValues = [0.1, 0.15, 0.22, 0.33, 0.47, 0.68, 1, 1.5, 2.2, 3.3, 4.7, 6.8];
   for (const val of subOhmValues) {
     if (val < 1) {
-      const code = `R${Math.round(val * 1e3).toString().padStart(3, "0").slice(0, 3)}`;
-      codes.push({ code, resistance: val, tolerancePercent: 1, format: "4-digit" });
+      const code2 = `R${Math.round(val * 1e3).toString().padStart(3, "0").slice(0, 3)}`;
+      codes.push({ code: code2, resistance: val, tolerancePercent: 1, format: "4-digit" });
     } else {
       const wholePart = Math.floor(val);
       const decimalPart = Math.round((val - wholePart) * 100);
-      const code = `${wholePart}R${decimalPart.toString().padStart(2, "0")}`;
-      codes.push({ code, resistance: val, tolerancePercent: 1, format: "4-digit" });
+      const code2 = `${wholePart}R${decimalPart.toString().padStart(2, "0")}`;
+      codes.push({ code: code2, resistance: val, tolerancePercent: 1, format: "4-digit" });
     }
   }
   return codes;
@@ -61975,8 +62303,8 @@ function generateEia96Codes() {
     for (const [letter, mult] of Object.entries(EIA96_MULTIPLIERS)) {
       if (letter === "H" || letter === "R") continue;
       const resistance = Number((baseValue * mult).toPrecision(3));
-      const code = `${codeNum}${letter}`;
-      codes.push({ code, resistance, tolerancePercent: 1, format: "EIA-96" });
+      const code2 = `${codeNum}${letter}`;
+      codes.push({ code: code2, resistance, tolerancePercent: 1, format: "EIA-96" });
     }
   }
   return codes;
@@ -61996,8 +62324,8 @@ function generateCapacitorCodes() {
       const nanofarads = picofarads / 1e3;
       const microfarads = picofarads / 1e6;
       if (picofarads < 0.5 || microfarads > 100) continue;
-      const code = `${base}${mult}`;
-      codes.push({ code, picofarads, nanofarads, microfarads });
+      const code2 = `${base}${mult}`;
+      codes.push({ code: code2, picofarads, nanofarads, microfarads });
     }
   }
   for (const base of [10, 12, 15, 18, 22, 27, 33, 39, 47]) {
@@ -63578,7 +63906,7 @@ function codeSection(section) {
     case "capacitor-temp":
       return {
         ...head,
-        ...table(["code", "name", "range", "stability"], Object.entries(CAPACITOR_TEMP_CODES).map(([code, t]) => [code, t.name, t.range, t.stability]))
+        ...table(["code", "name", "range", "stability"], Object.entries(CAPACITOR_TEMP_CODES).map(([code2, t]) => [code2, t.name, t.range, t.stability]))
       };
     default:
       throw new Error(`reference codes: no table for section type ${section.type}`);
@@ -63789,11 +64117,11 @@ function registerReferenceResources(server) {
 
 // ../rftools-mcp/src/simulation-tools.ts
 var import_promises = require("node:fs/promises");
-var import_node_path = __toESM(require("node:path"), 1);
-var import_zod3 = require("zod");
+var import_node_path2 = __toESM(require("node:path"), 1);
+var import_zod4 = require("zod");
 
 // ../rftools-mcp/src/json-schema-to-zod.ts
-var import_zod2 = require("zod");
+var import_zod3 = require("zod");
 
 // ../rftools-mcp/src/param-shapes.ts
 var STRUCTURE_SHAPES = {
@@ -63861,35 +64189,35 @@ function describeParam(name, prop, shapeNote) {
 }
 function baseType(prop) {
   if (prop["x-ref"]) {
-    if (prop.type === "array") return import_zod2.z.array(import_zod2.z.unknown());
-    if (prop.type === "object") return import_zod2.z.record(import_zod2.z.string(), import_zod2.z.unknown());
-    return import_zod2.z.unknown();
+    if (prop.type === "array") return import_zod3.z.array(import_zod3.z.unknown());
+    if (prop.type === "object") return import_zod3.z.record(import_zod3.z.string(), import_zod3.z.unknown());
+    return import_zod3.z.unknown();
   }
   if (prop.enum?.length) {
-    return import_zod2.z.enum(prop.enum);
+    return import_zod3.z.enum(prop.enum);
   }
   switch (prop.type) {
     case "integer": {
-      let n = import_zod2.z.int();
+      let n = import_zod3.z.int();
       if (prop.minimum !== void 0) n = n.min(prop.minimum);
       if (prop.maximum !== void 0) n = n.max(prop.maximum);
       return n;
     }
     case "number": {
-      let n = import_zod2.z.number();
+      let n = import_zod3.z.number();
       if (prop.minimum !== void 0) n = n.min(prop.minimum);
       if (prop.maximum !== void 0) n = n.max(prop.maximum);
       return n;
     }
     case "boolean":
-      return import_zod2.z.boolean();
+      return import_zod3.z.boolean();
     case "array":
-      return import_zod2.z.array(import_zod2.z.unknown());
+      return import_zod3.z.array(import_zod3.z.unknown());
     case "object":
-      return import_zod2.z.record(import_zod2.z.string(), import_zod2.z.unknown());
+      return import_zod3.z.record(import_zod3.z.string(), import_zod3.z.unknown());
     case "string":
     default:
-      return import_zod2.z.string();
+      return import_zod3.z.string();
   }
 }
 function zodForParam(name, prop, required, shapeNote) {
@@ -63907,7 +64235,7 @@ function shapeForJob(schema) {
 }
 function strictObject(shape, what) {
   const accepted = Object.keys(shape);
-  return import_zod2.z.strictObject(shape, {
+  return import_zod3.z.strictObject(shape, {
     error: (issue) => issue.code === "unrecognized_keys" ? `${what} does not accept ${issue.keys.map((k) => `"${k}"`).join(", ")}. Accepted keys: ${accepted.join(", ")}.` : void 0
   });
 }
@@ -63918,8 +64246,8 @@ function validateParams(schema, params) {
   const parsed = paramsSchemaForJob(schema).safeParse(params);
   if (parsed.success) return { ok: true, value: parsed.data };
   const problems = parsed.error.issues.map((issue) => {
-    const path2 = issue.path.join(".");
-    return path2 ? `${path2}: ${issue.message}` : issue.message;
+    const path3 = issue.path.join(".");
+    return path3 ? `${path3}: ${issue.message}` : issue.message;
   });
   return { ok: false, problems };
 }
@@ -64087,8 +64415,8 @@ function withoutHeavy(source) {
   const heavy = Array.isArray(source.heavy) ? source.heavy.filter((p) => typeof p === "string") : [];
   if (heavy.length === 0) return source;
   const root = { ...source };
-  for (const path2 of heavy) {
-    const keys = path2.split(".");
+  for (const path3 of heavy) {
+    const keys = path3.split(".");
     let node = root;
     let ok2 = true;
     for (const key of keys.slice(0, -1)) {
@@ -64480,7 +64808,8 @@ var MAX_FILE_BYTES = 10 * 1024 * 1024;
 var TIER_LIMITS = "Each plan's API calls a month, and the free plan's one-off welcome calls, are on https://rftools.io/pricing/.";
 var RESULT_URL_LIFETIME = "15 minutes";
 var DEDUP_WINDOW_SECONDS = 60;
-var KEYLESS_STATEMENT = "Without RFTOOLS_API_KEY a job still runs, on the free lane — but only a job that takes no file. " + UPLOAD_NEEDS_KEY;
+var FILES_NEED_ACCOUNT = "Needs an account; connect_account signs in.";
+var KEYLESS_STATEMENT = "Without an account a job still runs, on the free lane — but only a job that takes no file. " + UPLOAD_NEEDS_KEY;
 var RESULT_TAIL = "Also warnings, provenance and the result page link; series are described, not listed (full: true returns everything). If waitSeconds runs out first: the jobId and progress, and the job keeps running.";
 var TERMINAL = /* @__PURE__ */ new Set(["completed", "failed", "cancelled"]);
 var RESERVED_ARG_NAMES = ["waitSeconds", "full", "inputFiles", "inputPaths"];
@@ -64489,7 +64818,7 @@ function makeDeps(opts = {}) {
     api: opts.api ?? new RftoolsApi({ apiKey: opts.apiKey, baseUrl: opts.baseUrl, fetchImpl: opts.fetchImpl }),
     sleep: opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms))),
     now: opts.now ?? (() => Date.now()),
-    readLocalFile: opts.readLocalFile ?? (async (p) => ({ name: import_node_path.default.basename(p), bytes: new Uint8Array(await (0, import_promises.readFile)(p)) })),
+    readLocalFile: opts.readLocalFile ?? (async (p) => ({ name: import_node_path2.default.basename(p), bytes: new Uint8Array(await (0, import_promises.readFile)(p)) })),
     waitDefaultSeconds: opts.waitDefaultSeconds ?? WAIT_DEFAULT_SECONDS,
     waitMaxSeconds: opts.waitMaxSeconds ?? WAIT_MAX_SECONDS,
     pollIntervalMs: opts.pollIntervalMs
@@ -64508,14 +64837,14 @@ function fail(message) {
 }
 function freeLaneNote(jobType) {
   const parts = [
-    "No RFTOOLS_API_KEY is set, so this ran on the free lane (no account needed).",
+    "This ran on the free lane, without an account.",
     TIER_LIMITS
   ];
   if (jobType) {
     const bounds = freeLaneBounds(jobType);
     if (bounds.length) parts.push(`On the free lane this job type is bounded: ${bounds.join("; ")}.`);
   }
-  parts.push("A key raises the limits: https://rftools.io/dashboard");
+  parts.push("To use a Pro or API plan, call connect_account.");
   return parts.join(" ");
 }
 function freeLaneBounds(jobType) {
@@ -64569,7 +64898,7 @@ function checkFiles(spec, files) {
 async function gatherFiles(deps, inputFiles, inputPaths) {
   const files = [];
   for (const f of inputFiles ?? []) {
-    files.push({ name: import_node_path.default.basename(f.name), bytes: new TextEncoder().encode(f.content) });
+    files.push({ name: import_node_path2.default.basename(f.name), bytes: new TextEncoder().encode(f.content) });
   }
   for (const p of inputPaths ?? []) {
     files.push(await deps.readLocalFile(p));
@@ -64656,7 +64985,7 @@ async function submitJob(deps, jobType, params, inputFiles, inputPaths) {
   const spec = fileSchemaFor(jobType);
   const bringsFiles = Boolean(inputFiles?.length) || Boolean(inputPaths?.length);
   if (bringsFiles && !deps.api.hasKey) {
-    throw new ApiError(0, "auth", UPLOAD_NEEDS_KEY);
+    throw new ApiError(0, "auth", `${UPLOAD_NEEDS_KEY} Nothing was sent.`);
   }
   const files = await gatherFiles(deps, inputFiles, inputPaths);
   if (!spec && files.length > 0) {
@@ -64685,6 +65014,7 @@ async function payloadFor(deps, jobType, jobId, status) {
 }
 async function runAndWait(deps, jobType, params, opts) {
   if (!JOB_SCHEMAS[jobType]) return unknownJobType(jobType);
+  await deps.api.ready();
   const note = deps.api.hasKey ? void 0 : freeLaneNote(jobType);
   let jobId;
   let submit;
@@ -64833,23 +65163,23 @@ function handleListTools() {
     }))
   });
 }
-var inlineFileSchema = import_zod3.z.object({
-  name: import_zod3.z.string().describe('File name including its extension, e.g. "channel.s4p"'),
-  content: import_zod3.z.string().describe("The file's text content")
+var inlineFileSchema = import_zod4.z.object({
+  name: import_zod4.z.string().describe('File name including its extension, e.g. "channel.s4p"'),
+  content: import_zod4.z.string().describe("The file's text content")
 });
 function fileFieldsFor(spec) {
-  const what = `${spec.min === 0 ? "Optional. " : ""}${spec.min}–${spec.max} file(s), ${spec.extensions.join(", ")}. ${UPLOAD_NEEDS_KEY}`;
+  const what = `${spec.min === 0 ? "Optional. " : ""}${spec.min}–${spec.max} file(s), ${spec.extensions.join(", ")}. ${FILES_NEED_ACCOUNT}`;
   return {
-    inputFiles: import_zod3.z.array(inlineFileSchema).optional().describe(`${what} Inline content; at most 5 MB in one call. The server uploads them and passes the keys.`),
-    inputPaths: import_zod3.z.array(import_zod3.z.string()).optional().describe(`${what} Paths on this machine, read by the server and uploaded.`)
+    inputFiles: import_zod4.z.array(inlineFileSchema).optional().describe(`${what} Inline content; at most 5 MB in one call. The server uploads them and passes the keys.`),
+    inputPaths: import_zod4.z.array(import_zod4.z.string()).optional().describe(`${what} Paths on this machine, read by the server and uploaded.`)
   };
 }
 function waitFields(deps) {
   return {
-    waitSeconds: import_zod3.z.number().min(0).max(deps.waitMaxSeconds).default(deps.waitDefaultSeconds).describe(
+    waitSeconds: import_zod4.z.number().min(0).max(deps.waitMaxSeconds).default(deps.waitDefaultSeconds).describe(
       `How long to wait for the result before returning the job id (0 = submit and return at once, max ${deps.waitMaxSeconds}).`
     ),
-    full: import_zod3.z.boolean().default(false).describe("Return the whole result payload instead of the summary. Large.")
+    full: import_zod4.z.boolean().default(false).describe("Return the whole result payload instead of the summary. Large.")
   };
 }
 function exampleArgumentsFor(jobType) {
@@ -64869,7 +65199,7 @@ function toolDescriptionFor(jobType) {
   const spec = schema["x-files"];
   if (spec) {
     inputs.push(
-      `Takes ${spec.min === 0 ? "up to" : `${spec.min} to`} ${spec.max} ${spec.extensions.join("/")} file(s) via inputFiles (inline) or inputPaths (local paths); the server uploads them. ${UPLOAD_NEEDS_KEY}`
+      `Takes ${spec.min === 0 ? "up to" : `${spec.min} to`} ${spec.max} ${spec.extensions.join("/")} file(s) via inputFiles (inline) or inputPaths (local paths); the server uploads them. ${FILES_NEED_ACCOUNT}`
     );
   }
   const bounds = [...freeLaneBounds(jobType), ...copy.freeLimits ?? []];
@@ -64963,9 +65293,9 @@ function registerSimulationTools(server, options = {}) {
         inputs: "none.",
         example: {},
         returns: `count (${JOB_TYPES.length} today); the tier allowances; what runs without a key; how long a result link lives; the duplicate-submission window; and for each job type its simulate_* tool name, jobType, title, parameter names, time budget, file rules and free-lane bounds.`,
-        notes: `${TIER_LIMITS} A job runs without a key on the free lane; a job that takes a file does not. ${UPLOAD_NEEDS_KEY}`
+        notes: `${TIER_LIMITS} A job runs without an account on the free lane; a job that takes a file does not. ${UPLOAD_NEEDS_KEY}`
       }),
-      inputSchema: import_zod3.z.object({}),
+      inputSchema: import_zod4.z.object({}),
       annotations: annotate("List Simulation Tools", READS)
     },
     async () => handleListTools()
@@ -64984,16 +65314,17 @@ function registerSimulationTools(server, options = {}) {
       annotations: annotate("Submit Simulation", SPENDS_ALLOWANCE),
       inputSchema: strictObject(
         {
-          jobType: import_zod3.z.enum(JOB_TYPES).describe("Which job type to run"),
-          params: import_zod3.z.record(import_zod3.z.string(), import_zod3.z.unknown()).default({}).describe("Parameters for that job type, validated locally against its contract"),
-          inputFiles: import_zod3.z.array(inlineFileSchema).optional().describe(`Inline files for file-input job types. ${UPLOAD_NEEDS_KEY}`),
-          inputPaths: import_zod3.z.array(import_zod3.z.string()).optional().describe(`Local file paths for file-input job types. ${UPLOAD_NEEDS_KEY}`)
+          jobType: import_zod4.z.enum(JOB_TYPES).describe("Which job type to run"),
+          params: import_zod4.z.record(import_zod4.z.string(), import_zod4.z.unknown()).default({}).describe("Parameters for that job type, validated locally against its contract"),
+          inputFiles: import_zod4.z.array(inlineFileSchema).optional().describe(`Inline files for file-input job types. ${FILES_NEED_ACCOUNT}`),
+          inputPaths: import_zod4.z.array(import_zod4.z.string()).optional().describe(`Local file paths for file-input job types. ${FILES_NEED_ACCOUNT}`)
         },
         "submit_simulation"
       )
     },
     async (args) => {
       if (!JOB_SCHEMAS[args.jobType]) return unknownJobType(args.jobType);
+      await deps.api.ready();
       const note = deps.api.hasKey ? void 0 : freeLaneNote(args.jobType);
       try {
         const { submit } = await submitJob(deps, args.jobType, args.params ?? {}, args.inputFiles, args.inputPaths);
@@ -65014,7 +65345,7 @@ function registerSimulationTools(server, options = {}) {
         returns: "status, progress from 0 to 1, stage, queue position, start and finish times, whether a result is ready, when the job expires, the result page URL, and for a failed job the error and its kind.",
         notes: "Poll this rather than holding a call open; it spends nothing."
       }),
-      inputSchema: strictObject({ jobId: import_zod3.z.string().describe("The id submit_simulation returned") }, "get_simulation_status"),
+      inputSchema: strictObject({ jobId: import_zod4.z.string().describe("The id submit_simulation returned") }, "get_simulation_status"),
       annotations: annotate("Get Simulation Status", READS)
     },
     async (args) => await handleStatus(deps, args.jobId)
@@ -65032,8 +65363,8 @@ function registerSimulationTools(server, options = {}) {
       annotations: annotate("Get Simulation Result", READS),
       inputSchema: strictObject(
         {
-          jobId: import_zod3.z.string().describe("The id submit_simulation returned"),
-          full: import_zod3.z.boolean().default(false).describe("Return the whole payload instead of the summary. Large.")
+          jobId: import_zod4.z.string().describe("The id submit_simulation returned"),
+          full: import_zod4.z.boolean().default(false).describe("Return the whole payload instead of the summary. Large.")
         },
         "get_simulation_result"
       )
@@ -65054,12 +65385,12 @@ function registerSimulationTools(server, options = {}) {
       annotations: annotate("Run Simulation", SPENDS_ALLOWANCE),
       inputSchema: strictObject(
         {
-          jobType: import_zod3.z.enum(JOB_TYPES).describe("Which job type to run"),
-          params: import_zod3.z.record(import_zod3.z.string(), import_zod3.z.unknown()).default({}).describe("Parameters for that job type"),
-          inputFiles: import_zod3.z.array(inlineFileSchema).optional().describe(`Inline files for file-input job types. ${UPLOAD_NEEDS_KEY}`),
-          inputPaths: import_zod3.z.array(import_zod3.z.string()).optional().describe(`Local file paths for file-input job types. ${UPLOAD_NEEDS_KEY}`),
-          waitSeconds: import_zod3.z.number().min(0).max(deps.waitMaxSeconds).default(deps.waitDefaultSeconds).describe(`How long to wait before returning the job id (max ${deps.waitMaxSeconds})`),
-          full: import_zod3.z.boolean().default(false).describe("Return the whole result payload instead of the summary")
+          jobType: import_zod4.z.enum(JOB_TYPES).describe("Which job type to run"),
+          params: import_zod4.z.record(import_zod4.z.string(), import_zod4.z.unknown()).default({}).describe("Parameters for that job type"),
+          inputFiles: import_zod4.z.array(inlineFileSchema).optional().describe(`Inline files for file-input job types. ${FILES_NEED_ACCOUNT}`),
+          inputPaths: import_zod4.z.array(import_zod4.z.string()).optional().describe(`Local file paths for file-input job types. ${FILES_NEED_ACCOUNT}`),
+          waitSeconds: import_zod4.z.number().min(0).max(deps.waitMaxSeconds).default(deps.waitDefaultSeconds).describe(`How long to wait before returning the job id (max ${deps.waitMaxSeconds})`),
+          full: import_zod4.z.boolean().default(false).describe("Return the whole result payload instead of the summary")
         },
         "run_simulation"
       )
@@ -65086,11 +65417,13 @@ function createServer() {
   assertContractConsistent();
   const server = new import_mcp2.McpServer({
     name: "rftools",
-    version: "2.23.0"
+    version: "2.24.0"
   });
-  const api = new RftoolsApi();
+  const account = new Account();
+  const api = new RftoolsApi({ account });
   registerCalculatorTools(server, { api, engineVersion: ENGINE_VERSION });
   registerSimulationTools(server, { api });
+  registerAccountTools(server, account);
   registerReferenceResources(server);
   return server;
 }

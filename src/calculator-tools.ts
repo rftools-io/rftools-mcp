@@ -449,7 +449,7 @@ export function registerCalculatorTools(server: McpServer, opts: CalculatorToolO
           'false when no value in the range meets the target and the nearest value found is returned instead, the ' +
           'number of evaluations, warnings, and the full calculator result at that value with its provenance.',
         notes:
-          'Runs on rftools.io, not locally: it needs RFTOOLS_API_KEY and spends one metered call from the ' +
+          'Runs on rftools.io, not locally: it needs an account (connect_account) and spends one metered call from the ' +
           "account's monthly allowance, like POST /calculate.",
       }),
       inputSchema: z.object({

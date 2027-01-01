@@ -97,7 +97,7 @@ test('a call without a key is refused locally, before anything is sent', async (
   const out = await handleSolve(api(fetchImpl, ''), ARGS);
   assert.equal(out.isError, true);
   assert.equal(textOf(out), SOLVE_NEEDS_KEY);
-  assert.match(SOLVE_NEEDS_KEY, /RFTOOLS_API_KEY/);
+  assert.match(SOLVE_NEEDS_KEY, /connect_account/);
   assert.equal(fetchImpl.calls.length, 0);
 });
 

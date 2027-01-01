@@ -27,6 +27,8 @@ export class ApiError extends Error {
   readonly detail: unknown;
   /** Seconds to wait, from Retry-After, when the service sent one. */
   readonly retryAfter?: number;
+  /** The refused key came from a sign-in, not from RFTOOLS_API_KEY. */
+  savedKey = false;
 
   constructor(status: number, kind: ApiErrorKind, detail: unknown, retryAfter?: number) {
     super(renderDetail(detail) || `API ${status}`);
@@ -100,9 +102,17 @@ export function describeApiError(err: ApiError): string {
     case 'auth':
       // status 0: refused here, before anything was sent; already a full sentence.
       if (err.status === 0) return detail;
+      if (err.savedKey) {
+        return (
+          'The sign-in saved on this computer no longer works. Call connect_account to sign in again, or ' +
+          'disconnect_account to go on without an account.' +
+          (detail ? `\nService said: ${detail}` : '')
+        );
+      }
       return (
         'The service did not accept the API key. This server reads RFTOOLS_API_KEY once, when it starts: ' +
-        'after changing the key, restart the server (or the app that runs it).' +
+        'after changing the key, restart the server (or the app that runs it). Or remove the variable, restart, and ' +
+        'call connect_account to sign in without one.' +
         (detail ? `\nService said: ${detail}` : '')
       );
     case 'quota':
@@ -112,6 +122,7 @@ export function describeApiError(err: ApiError): string {
         // message, below, names this account's calls and when they reset.
         "This account's API calls are used. See https://rftools.io/pricing/ for each plan's calls. " +
         'Usage: https://rftools.io/dashboard.' +
+        (err.savedKey ? ' To go on without the account, on the free lane, call disconnect_account.' : '') +
         (detail ? `\nService said: ${detail}` : '')
       );
     case 'rate_limited':
@@ -261,12 +272,12 @@ export interface UploadTicket {
  *
  * The API's 401 on `POST /v1/upload` sends the same sentence in its own words
  * ("a signed-in session or an API key"); here there is no session to offer, so
- * it names the variable the host has to set. Refusing locally with this saves
+ * it names the tool that signs in. Refusing locally with this saves
  * a round trip and, more to the point, saves an agent from reading a bare 401
  * and retrying the whole call with the same empty header.
  */
 export const UPLOAD_NEEDS_KEY =
-  'Uploading a file needs an API key; set RFTOOLS_API_KEY.';
+  'Uploading a file needs an rftools.io account; a free one is enough. Call connect_account to sign in.';
 
 /** The keys the documentation shows where a real one goes. */
 export const API_KEY_PLACEHOLDERS = ['rfc_your_key_here', 'rfc_live_xxx'];
@@ -276,39 +287,61 @@ export const UNUSABLE_KEY =
   'RFTOOLS_API_KEY does not hold an rftools.io API key: it is a placeholder, or not in the form of a key ' +
   '(rfc_ followed by letters, digits, - and _). Nothing was sent. ' +
   'Create a key at https://rftools.io/dashboard/?newKey=1 (no paid plan needed), set it, and restart this ' +
-  'server (or the app that runs it). Or remove the variable: jobs that take no file then run on the free lane.';
+  'server (or the app that runs it). Or remove the variable and restart: connect_account then signs in with ' +
+  'nothing to paste, and without an account a job that takes no file runs on the free lane.';
 
 /** Every key the service issues has this form (backend `generate_api_key`); its length is not checked. */
-function couldBeKey(key: string): boolean {
+export function couldBeKey(key: string): boolean {
   return /^rfc_[A-Za-z0-9_-]+$/.test(key) && !API_KEY_PLACEHOLDERS.includes(key);
 }
 
 /** How the server names itself to the API, and to nobody else. */
-const USER_AGENT = `${packageJson.name}/${packageJson.version}`;
+export const USER_AGENT = `${packageJson.name}/${packageJson.version}`;
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
+/** The key a sign-in saved (src/account.ts). */
+export interface AccountKey {
+  key(): string;
+  /** Resolves once a sign-in about to finish has been given its chance to. */
+  settle(): Promise<void>;
+}
+
 export interface ApiOptions {
   baseUrl?: string;
+  /** The configured key; it wins over a sign-in. */
   apiKey?: string;
+  account?: AccountKey;
   fetchImpl?: FetchLike;
 }
 
-const DEFAULT_BASE = 'https://rftools.io/api/py';
+export const DEFAULT_BASE = 'https://rftools.io/api/py';
 
 /** The rftools.io API, as the tools use it. */
 export class RftoolsApi {
   readonly baseUrl: string;
-  readonly apiKey: string;
+  private readonly configuredKey: string;
+  private readonly account?: AccountKey;
   private readonly doFetch: FetchLike;
 
   constructor(opts: ApiOptions = {}) {
     this.baseUrl = opts.baseUrl ?? process.env.RFTOOLS_API_BASE ?? DEFAULT_BASE;
-    this.apiKey = (opts.apiKey ?? process.env.RFTOOLS_API_KEY ?? '').trim();
+    this.configuredKey = (opts.apiKey ?? process.env.RFTOOLS_API_KEY ?? '').trim();
+    this.account = opts.account;
     this.doFetch = opts.fetchImpl ?? ((input, init) => fetch(input, init));
   }
 
-  /** True when a key is configured; false means the free lane. */
+  /** The key for a request made now: the configured one, else the sign-in's. */
+  get apiKey(): string {
+    return this.configuredKey || this.account?.key() || '';
+  }
+
+  /** Call before choosing a lane: a sign-in just approved may be seconds from its key. */
+  async ready(): Promise<void> {
+    if (!this.configuredKey) await this.account?.settle();
+  }
+
+  /** True when there is a key to send; false means the free lane. */
   get hasKey(): boolean {
     return Boolean(this.apiKey);
   }
@@ -323,7 +356,8 @@ export class RftoolsApi {
 
   private headers(extra: Record<string, string> = {}): Record<string, string> {
     const headers = { ...extra, 'User-Agent': USER_AGENT };
-    return this.apiKey ? { ...headers, Authorization: `Bearer ${this.apiKey}` } : headers;
+    const key = this.apiKey;
+    return key ? { ...headers, Authorization: `Bearer ${key}` } : headers;
   }
 
   private async request(path: string, init: RequestInit): Promise<unknown> {
@@ -334,7 +368,11 @@ export class RftoolsApi {
     } catch (err) {
       throw new ApiError(0, 'transient', err instanceof Error ? err.message : String(err));
     }
-    if (!res.ok) throw await errorFromResponse(res);
+    if (!res.ok) {
+      const err = await errorFromResponse(res);
+      err.savedKey = !this.configuredKey && this.hasKey;
+      throw err;
+    }
     if (res.status === 204) return null;
     return await res.json();
   }
